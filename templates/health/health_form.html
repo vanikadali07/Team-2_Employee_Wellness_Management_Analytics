@@ -1,0 +1,166 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ mode }} Health Record | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+    <div>
+        <p class="eyebrow text-primary">Module 2</p>
+        <h1>{{ mode }} Health Record</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('module2.index') }}"><i class="fa-solid fa-arrow-left me-2"></i>Back</a>
+</div>
+
+<form method="post" class="glass-card health-form">
+    <div class="form-section-title">Body Metrics</div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Height (cm)</label>
+            <input class="form-control" type="number" step="0.1" min="50" max="250" name="height_cm" value="{{ record.height_cm if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Weight (kg)</label>
+            <input class="form-control" type="number" step="0.1" min="20" max="250" name="weight_kg" value="{{ record.weight_kg if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Age</label>
+            <input class="form-control" type="number" min="1" max="100" name="age" value="{{ record.age if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender" required>
+                {% for item in ["Female", "Male", "Other", "Prefer not to say"] %}
+                    <option value="{{ item }}" {% if record and record.gender == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-section-title">Clinical Information</div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Blood Group</label>
+            <select class="form-select" name="blood_group" required>
+                {% for item in options.blood_groups %}
+                    <option value="{{ item }}" {% if record and record.blood_group == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Blood Pressure</label>
+            <input class="form-control" name="blood_pressure" placeholder="120/80" value="{{ record.blood_pressure if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Heart Rate</label>
+            <input class="form-control" type="number" min="30" max="220" name="heart_rate" value="{{ record.heart_rate if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Blood Sugar</label>
+            <input class="form-control" type="number" step="0.1" name="blood_sugar" value="{{ record.blood_sugar if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Cholesterol</label>
+            <input class="form-control" type="number" step="0.1" name="cholesterol" value="{{ record.cholesterol if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Health Checkup Date</label>
+            <input class="form-control" type="date" name="health_checkup_date" value="{{ record.health_checkup_date if record and record.health_checkup_date else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Mental Health Score</label>
+            <input class="form-control" type="number" min="0" max="100" name="mental_health_score" value="{{ record.mental_health_score if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Disability Status</label>
+            <input class="form-control" name="disability_status" value="{{ record.disability_status if record else '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Medical Conditions</label>
+            <textarea class="form-control" name="medical_conditions" rows="2">{{ record.medical_conditions if record else '' }}</textarea>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Allergies</label>
+            <textarea class="form-control" name="allergies" rows="2">{{ record.allergies if record else '' }}</textarea>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Current Medications</label>
+            <textarea class="form-control" name="current_medications" rows="2">{{ record.current_medications if record else '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-section-title">Lifestyle and Work Wellness</div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Smoking Habit</label>
+            <select class="form-select" name="smoking_habit" required>
+                {% for item in options.smoking_options %}
+                    <option value="{{ item }}" {% if record and record.smoking_habit == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Alcohol Consumption</label>
+            <select class="form-select" name="alcohol_consumption" required>
+                {% for item in options.alcohol_options %}
+                    <option value="{{ item }}" {% if record and record.alcohol_consumption == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Water Intake (L)</label>
+            <input class="form-control" type="number" step="0.1" min="0" max="10" name="daily_water_litres" value="{{ record.daily_water_litres if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Sleep Hours</label>
+            <input class="form-control" type="number" step="0.1" min="0" max="24" name="sleep_hours" value="{{ record.sleep_hours if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Exercise Frequency</label>
+            <select class="form-select" name="exercise_frequency" required>
+                {% for item in options.exercise_frequencies %}
+                    <option value="{{ item }}" {% if record and record.exercise_frequency == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Exercise Type</label>
+            <input class="form-control" name="exercise_type" value="{{ record.exercise_type if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Daily Step Count</label>
+            <input class="form-control" type="number" min="0" name="daily_step_count" value="{{ record.daily_step_count if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Calories Burned</label>
+            <input class="form-control" type="number" min="0" name="calories_burned" value="{{ record.calories_burned if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Stress Level</label>
+            <select class="form-select" name="stress_level" required>
+                {% for item in options.stress_levels %}
+                    <option value="{{ item }}" {% if record and record.stress_level == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Attendance %</label>
+            <input class="form-control" type="number" step="0.1" min="0" max="100" name="attendance_percentage" value="{{ record.attendance_percentage if record else '' }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Work Hours / Day</label>
+            <input class="form-control" type="number" step="0.1" min="0" max="24" name="work_hours_per_day" value="{{ record.work_hours_per_day if record else '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Screen Time</label>
+            <input class="form-control" type="number" step="0.1" min="0" max="24" name="screen_time" value="{{ record.screen_time if record else '' }}">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Doctor Remarks</label>
+            <textarea class="form-control" name="doctor_remarks" rows="3">{{ record.doctor_remarks if record else '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+        <a class="btn btn-outline-secondary" href="{{ url_for('module2.index') }}">Cancel</a>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk me-2"></i>{{ mode }} Record</button>
+    </div>
+</form>
+{% endblock %}

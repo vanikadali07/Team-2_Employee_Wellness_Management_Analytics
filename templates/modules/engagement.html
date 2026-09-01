@@ -1,0 +1,160 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Challenges and Privacy | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+    /* =========================
+       DARK MODE
+       ========================= */
+
+    body.dark-mode .dashboard-header h1 {
+        color: #f8fafc !important;
+    }
+
+    body.dark-mode .glass-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f8fafc !important;
+    }
+
+    body.dark-mode .glass-card h2 {
+        color: #f8fafc !important;
+    }
+
+    /* Challenge cards */
+    body.dark-mode .glass-card .border {
+        border-color: #475569 !important;
+        background: #172033 !important;
+    }
+
+    body.dark-mode .glass-card strong {
+        color: #f8fafc !important;
+    }
+
+    body.dark-mode .text-muted {
+        color: #94a3b8 !important;
+    }
+
+    /* Progress bar background */
+    body.dark-mode .progress {
+        background-color: #334155 !important;
+    }
+
+    /* Form inputs */
+    body.dark-mode .form-control,
+    body.dark-mode .form-select {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: #475569 !important;
+    }
+
+    body.dark-mode .form-control::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    body.dark-mode .form-select option {
+        background-color: #0f172a;
+        color: #f8fafc;
+    }
+
+    /* Checkbox labels */
+    body.dark-mode label {
+        color: #e2e8f0 !important;
+    }
+
+    body.dark-mode input[type="checkbox"] {
+        accent-color: #6366f1;
+    }
+
+    /* Audit events */
+    body.dark-mode .border-bottom {
+        border-bottom-color: #334155 !important;
+    }
+
+    body.dark-mode .border-bottom strong {
+        color: #f8fafc !important;
+    }
+
+    /* Buttons */
+    body.dark-mode .btn-outline-primary {
+        color: #93c5fd !important;
+        border-color: #3b82f6 !important;
+    }
+
+    body.dark-mode .btn-outline-primary:hover {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+    }
+
+    /* Primary buttons */
+    body.dark-mode .btn-primary {
+        color: #ffffff !important;
+    }
+
+    /* Small description text */
+    body.dark-mode .small.text-muted {
+        color: #94a3b8 !important;
+    }
+</style>
+
+<div class="dashboard-header mb-4">
+    <div><p class="eyebrow text-primary">Engagement Center</p><h1>Challenges, Notifications &amp; Privacy</h1></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="glass-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-flag-checkered me-2 text-primary"></i>Wellness Challenges</h2>
+            {% for challenge in challenges %}
+            {% set item = participation.get(challenge.id) %}
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between gap-3"><strong>{{ challenge.title }}</strong><span>{{ challenge.target_value }} {{ challenge.unit }}</span></div>
+                <p class="small text-muted mb-2">{{ challenge.description }}</p>
+                {% if item %}
+                {% set percent = (item.progress_value / challenge.target_value * 100)|round(1) if challenge.target_value else 0 %}
+                <div class="progress mb-2" style="height: 8px"><div class="progress-bar bg-success" style="width: {{ [percent, 100]|min }}%"></div></div>
+                <form method="post" action="{{ url_for('module4.update_challenge_progress', challenge_id=challenge.id) }}" class="d-flex gap-2"><input class="form-control form-control-sm" name="progress_value" type="number" min="0" step="0.1" value="{{ item.progress_value }}" required><button class="btn btn-outline-primary btn-sm" type="submit">Update</button></form>
+                {% else %}<form method="post" action="{{ url_for('module4.join_challenge', challenge_id=challenge.id) }}"><button class="btn btn-primary btn-sm" type="submit">Join challenge</button></form>{% endif %}
+            </div>
+            {% else %}<p class="text-muted">No active challenges are available.</p>{% endfor %}
+        </div>
+        {% if current_user.role == 'admin' %}
+        <div class="glass-card p-4">
+            <h2 class="h5 fw-bold mb-3">Create a department challenge</h2>
+            <form method="post" action="{{ url_for('module4.create_challenge') }}" class="row g-2">
+                <div class="col-md-5"><input class="form-control" name="title" placeholder="Challenge title" required></div>
+                <div class="col-md-4"><input class="form-control" name="description" placeholder="Description"></div>
+                <div class="col-md-3"><select class="form-select" name="metric"><option value="steps">Steps</option><option value="water">Water</option><option value="sleep">Sleep</option></select></div>
+                <div class="col-md-4"><input class="form-control" name="target_value" type="number" min="1" step="0.1" placeholder="Target" required></div>
+                <div class="col-md-4"><input class="form-control" name="unit" placeholder="Unit"></div>
+                <div class="col-md-4"><button class="btn btn-primary w-100" type="submit">Create challenge</button></div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-lg-5">
+        <div class="glass-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-bell me-2 text-primary"></i>Notification Preferences</h2>
+            <form method="post" action="{{ url_for('module4.update_preferences') }}">
+                <label class="d-block mb-2"><input type="checkbox" name="reminders_enabled" {% if preferences.reminders_enabled %}checked{% endif %}> In-app wellness reminders</label>
+                <label class="d-block mb-2"><input type="checkbox" name="email_enabled" {% if preferences.email_enabled %}checked{% endif %}> Email notifications when configured</label>
+                <label class="d-block mb-3"><input type="checkbox" name="weekly_digest" {% if preferences.weekly_digest %}checked{% endif %}> Weekly wellness digest</label>
+                <button class="btn btn-outline-primary btn-sm" type="submit">Save preferences</button>
+            </form>
+        </div>
+        <div class="glass-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-user-shield me-2 text-primary"></i>Privacy Consent</h2>
+            <p class="small text-muted">Control whether your wellness information may be used for personalized analysis and organization-level reporting.</p>
+            <form method="post" action="{{ url_for('module4.update_consent') }}">
+                <input type="hidden" name="consent_type" value="wellness_analysis">
+                <label><input type="checkbox" name="granted" {% if consents.get('wellness_analysis') %}checked{% endif %}> Allow wellness analysis</label>
+                <button class="btn btn-outline-primary btn-sm d-block mt-3" type="submit">Save consent</button>
+            </form>
+        </div>
+        {% if current_user.role == 'admin' %}
+        <div class="glass-card p-4">
+            <h2 class="h5 fw-bold mb-3">Recent Audit Events</h2>
+            <div class="small" style="max-height: 240px; overflow-y: auto;">{% for event in audit_events %}<div class="border-bottom py-2"><strong>{{ event.action|replace('_', ' ')|title }}</strong><br><span class="text-muted">{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}{% if event.details %} | {{ event.details }}{% endif %}</span></div>{% else %}<span class="text-muted">No events recorded yet.</span>{% endfor %}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

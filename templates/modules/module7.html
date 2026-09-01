@@ -1,0 +1,745 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Employee Wellness managment analytics{% endblock %}
+{% block dashboard_content %}
+<style>
+/* ChatGPT/Gemini style Chatbot UI */
+.chat-window {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.015);
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+    overflow: hidden;
+}
+.chat-header {
+    background: #ffffff;
+    color: #1e293b;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.chat-header-status {
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+}
+.btn-clear-chat {
+    background: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #fee2e2;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+    cursor: pointer;
+}
+.btn-clear-chat:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* Voice Assistance Button */
+
+.voice-assistance-btn {
+    background: #ffffff;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.voice-assistance-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.voice-assistance-btn i {
+    font-size: 0.9rem;
+}
+
+/* Dark Mode */
+
+body.dark-mode .voice-assistance-btn {
+    background: #1e293b;
+    color: #93c5fd;
+    border-color: #3b82f6;
+}
+
+body.dark-mode .voice-assistance-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.chat-body {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: #f8fafc;
+}
+.message-bubble-wrapper {
+    display: flex;
+    flex-direction: column;
+    max-width: 80%;
+}
+.message-bubble-wrapper.user {
+    align-self: flex-end;
+}
+.message-bubble-wrapper.bot {
+    align-self: flex-start;
+}
+.message-bubble {
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    word-break: break-word;
+}
+.message-bubble.user {
+    background: #4f46e5;
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+}
+.message-bubble.bot {
+    background: #ffffff;
+    color: #334155;
+    border-bottom-left-radius: 4px;
+    border: 1px solid #e2e8f0;
+}
+.message-time {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    margin-top: 4px;
+    align-self: flex-end;
+}
+.message-bubble-wrapper.bot .message-time {
+    align-self: flex-start;
+}
+
+.chat-footer {
+    padding: 16px 24px 20px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+/* Suggestions Row inside the footer to prevent overlaps */
+.chat-suggest-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 12px;
+}
+.chat-suggest-chips::-webkit-scrollbar {
+    display: none;
+}
+.chat-chip {
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    border-radius: 9999px;
+    color: #4f46e5;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.005);
+}
+.chat-chip:hover {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}
+
+.chat-input-group {
+    display: flex;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 4px 10px;
+    align-items: center;
+}
+.chat-input-group:focus-within {
+    border-color: #4f46e5;
+}
+.chat-input {
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    padding: 10px;
+    font-size: 0.92rem;
+    color: #334155;
+}
+.chat-input:focus {
+    outline: none;
+}
+.btn-send {
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    transition: background 0.15s;
+    cursor: pointer;
+}
+.btn-send:hover {
+    background: #3730a3;
+}
+
+.appointment-sidebar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.015);
+    height: 100%;
+}
+.appointment-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    transition: box-shadow 0.2s;
+}
+.appointment-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+.appointment-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+.appointment-time {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 12px 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+}
+.typing-dot {
+    width: 6px;
+    height: 6px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: bounce 1.3s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+}
+
+/* ==========================================
+        CHATBOT DARK MODE FIX
+========================================== */
+
+
+/* Main Chat Window */
+
+body.dark-mode .chat-window {
+
+    background:#111827 !important;
+    border-color:rgba(255,255,255,0.15);
+
+}
+
+
+/* Header */
+
+body.dark-mode .chat-header {
+
+    background:#111827 !important;
+    color:white !important;
+    border-bottom-color:rgba(255,255,255,0.15);
+
+}
+
+
+body.dark-mode .chat-header h4 {
+
+    color:white !important;
+
+}
+
+
+/* Status text */
+
+body.dark-mode .chat-header .text-muted {
+
+    color:#cbd5e1 !important;
+
+}
+
+
+
+/* Chat Body */
+
+body.dark-mode .chat-body {
+
+    background:#0f172a !important;
+
+}
+
+
+
+/* Bot Messages */
+
+body.dark-mode .message-bubble.bot {
+
+    background:#1e293b !important;
+    color:#ffffff !important;
+    border-color:#334155 !important;
+
+}
+
+
+
+/* User Messages */
+
+body.dark-mode .message-bubble.user {
+
+    background:#4f46e5 !important;
+    color:white !important;
+
+}
+
+
+
+/* Time */
+
+body.dark-mode .message-time {
+
+    color:#94a3b8 !important;
+
+}
+
+
+
+/* Footer */
+
+body.dark-mode .chat-footer {
+
+    background:#111827 !important;
+    border-top-color:#334155 !important;
+
+}
+
+
+
+/* Input Box */
+
+body.dark-mode .chat-input-group {
+
+    background:#1e293b !important;
+    border-color:#475569 !important;
+
+}
+
+
+body.dark-mode .chat-input {
+
+    color:white !important;
+
+}
+
+
+body.dark-mode .chat-input::placeholder {
+
+    color:#94a3b8 !important;
+
+}
+
+
+
+/* Suggestion Chips */
+
+body.dark-mode .chat-chip {
+
+    background:#1e293b !important;
+    color:#c4b5fd !important;
+    border-color:#475569 !important;
+
+}
+
+
+body.dark-mode .chat-chip:hover {
+
+    background:#4f46e5 !important;
+    color:white !important;
+
+}
+
+
+
+/* Appointment Sidebar */
+
+body.dark-mode .appointment-sidebar {
+
+    background:#111827 !important;
+    border-color:#334155 !important;
+
+}
+
+
+body.dark-mode .appointment-sidebar h5 {
+
+    color:white !important;
+
+}
+
+
+
+/* Appointment Cards */
+
+body.dark-mode .appointment-card {
+
+    background:#1e293b !important;
+    border-color:#334155 !important;
+
+}
+
+
+body.dark-mode .appointment-title {
+
+    color:white !important;
+
+}
+
+
+body.dark-mode .appointment-time {
+
+    color:#cbd5e1 !important;
+
+}
+
+
+
+/* Empty Message */
+
+body.dark-mode .text-muted {
+
+    color:#cbd5e1 !important;
+
+}
+
+
+/* Clear Chat Button */
+
+body.dark-mode .btn-clear-chat {
+
+    background:#3f1d1d !important;
+    color:#fca5a5 !important;
+    border-color:#7f1d1d !important;
+
+}
+</style>
+
+
+
+<div class="row g-4">
+    <!-- Chat Window -->
+    <div class="col-lg-8">
+        <div class="chat-window">
+            <div class="chat-header">
+    <div class="chat-header-info">
+        <i class="fa-solid fa-robot text-primary fa-lg"></i>
+
+        <div>
+            <h4 class="h6 fw-bold mb-0">Qwen Wellness Coach</h4>
+
+            <div class="d-flex align-items-center gap-1 mt-1">
+                <div class="chat-header-status"></div>
+                <span class="text-muted" style="font-size: 0.75rem;">
+                    Active Assister
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Assistance Button -->
+    <button type="button"
+            id="voiceAssistantBtn"
+            class="voice-assistance-btn"
+            title="Read latest AI response aloud">
+
+        <i class="fa-solid fa-circle-play me-1"></i>
+        Voice Assistance
+
+    </button>
+
+    <form action="{{ url_for('module7.clear_chat') }}"
+          method="post"
+          onsubmit="return confirm('Are you sure you want to clear your entire chat history?');">
+
+        <button class="btn-clear-chat" type="submit">
+            <i class="fa-solid fa-trash-can"></i>
+            Clear Chat
+        </button>
+
+    </form>
+</div>
+                
+                
+            
+            <!-- Chat history scrollbox -->
+            <div class="chat-body" id="chatBody">
+                <div class="message-bubble-wrapper bot">
+                    <div class="message-bubble bot">
+                        Hello! I am your Qwen AI Wellness assistant. Ask me questions about fitness, request a motivational quote, check your BMI metrics, or type "schedule checkup" to log a medical consult!
+                    </div>
+                </div>
+                
+                {% for msg in messages %}
+                    <div class="message-bubble-wrapper {% if msg.sender == 'user' %}user{% else %}bot{% endif %}">
+                        <div class="message-bubble {% if msg.sender == 'user' %}user{% else %}bot{% endif %}">
+                            {{ msg.message_text }}
+                        </div>
+                        <span class="message-time">{{ msg.timestamp.strftime("%H:%M") }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="chat-footer">
+                <!-- Suggestion Chips safely nested in footer to prevent overlaps -->
+                <div class="chat-suggest-chips">
+                    <div class="chat-chip" onclick="triggerChip('Schedule a virtual checkup')">📅 Schedule Checkup</div>
+                    <div class="chat-chip" onclick="triggerChip('Is my BMI healthy?')">🩺 Check Vitals</div>
+                    <div class="chat-chip" onclick="triggerChip('Give me some health motivation')">💡 Motivational Quote</div>
+                    <div class="chat-chip" onclick="triggerChip('How much water should I drink?')">💧 Hydration Target</div>
+                </div>
+                
+                <div class="chat-input-group">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask a question or request a wellness schedule..." onkeydown="if(event.key==='Enter') sendMessage();">
+                    <button class="btn btn-send" onclick="sendMessage()"><i class="fa-solid fa-arrow-up"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Appointments Schedule Sidebar -->
+    <div class="col-lg-4">
+        <div class="appointment-sidebar">
+            <h5 class="fw-bold mb-4 pb-2" style="border-bottom: 2px solid #f1f5f9;"><i class="fa-solid fa-calendar-check me-2 text-primary"></i>Checkup Schedule</h5>
+            <div id="appointmentsList" style="max-height: 460px; overflow-y: auto;">
+                {% for appt in appointments %}
+                    <div class="appointment-card d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="appointment-title">{{ appt.doctor_name }}</div>
+                            <div class="appointment-time"><i class="fa-solid fa-clock me-1 text-muted"></i>{{ appt.appointment_date }}</div>
+                            <span class="badge text-bg-success mt-2" style="font-size: 0.7rem;">{{ appt.status }}</span>
+                        </div>
+                        <form action="{{ url_for('module7.cancel_appointment', id=appt.id) }}" method="post">
+                            <button class="btn btn-link text-danger p-0" type="submit" title="Cancel Appointment">
+                                <i class="fa-solid fa-circle-xmark fa-lg"></i>
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted small">No checkups scheduled yet. Try typing "schedule checkup" to book one!</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const chatBody = document.getElementById("chatBody");
+let latestAIResponse = "";
+
+function speakAIResponse(text) {
+
+    if (!("speechSynthesis" in window)) {
+        alert("Voice assistance is not supported in this browser.");
+        return;
+    }
+
+    if (!text || !text.trim()) {
+        alert("No AI response available to read.");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const cleanText = text
+        .replace(/\*\*/g, "")
+        .replace(/\*/g, "")
+        .replace(/#/g, "")
+        .replace(/_/g, "");
+
+    const speech = new SpeechSynthesisUtterance(cleanText);
+
+    speech.lang = "en-US";
+    speech.rate = 0.95;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const bubbles = document.querySelectorAll(".message-bubble");
+    bubbles.forEach(b => {
+        const raw = b.innerText;
+        b.innerHTML = parseMessageMarkdown(raw);
+    });
+    chatBody.scrollTop = chatBody.scrollHeight;
+});
+
+function triggerChip(text) {
+    document.getElementById("chatInput").value = text;
+    sendMessage();
+}
+
+function parseMessageMarkdown(text) {
+    if (!text) return "";
+    let html = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\n/g, '<br/>');
+    return html;
+}
+
+document.getElementById("voiceAssistantBtn").addEventListener("click", function () {
+
+    if (!latestAIResponse) {
+        alert("Please ask Qwen Wellness Coach a question first.");
+        return;
+    }
+
+    speakAIResponse(latestAIResponse);
+
+});
+
+function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    
+    input.value = "";
+    
+    // Append user bubble
+    const userWrapper = document.createElement("div");
+    userWrapper.className = "message-bubble-wrapper user";
+    
+    const userBubble = document.createElement("div");
+    userBubble.className = "message-bubble user";
+    userBubble.innerText = text;
+    userWrapper.appendChild(userBubble);
+    
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    const timeSpan = document.createElement("span");
+    timeSpan.className = "message-time";
+    timeSpan.innerText = timeStr;
+    userWrapper.appendChild(timeSpan);
+    
+    chatBody.appendChild(userWrapper);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    
+    // Append typing dots
+    const typingBubble = document.createElement("div");
+    typingBubble.className = "typing-dots";
+    typingBubble.innerHTML = `<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>`;
+    chatBody.appendChild(typingBubble);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    
+    fetch("{{ url_for('module7.ask') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+        typingBubble.remove();
+        latestAIResponse = data.response;
+        
+        const botWrapper = document.createElement("div");
+        botWrapper.className = "message-bubble-wrapper bot";
+        
+        const botBubble = document.createElement("div");
+        botBubble.className = "message-bubble bot";
+        botBubble.innerHTML = parseMessageMarkdown(data.response);
+        botWrapper.appendChild(botBubble);
+        
+        const botTimeSpan = document.createElement("span");
+        botTimeSpan.className = "message-time";
+        botTimeSpan.innerText = timeStr;
+        botWrapper.appendChild(botTimeSpan);
+        
+        chatBody.appendChild(botWrapper);
+        chatBody.scrollTop = chatBody.scrollHeight;
+        
+        const lowerText = text.toLowerCase();
+        const bookingKeywords = ["book", "schedule", "appointment", "checkup", "doctor", "consult"];
+        const matchesBooking = bookingKeywords.some(kw => lowerText.includes(kw));
+        
+        if (matchesBooking) {
+            setTimeout(() => {
+                window.location.reload();
+            }, 2500);
+        }
+    })
+    .catch(err => {
+        typingBubble.remove();
+        const errorBubble = document.createElement("div");
+        errorBubble.className = "message-bubble bot text-danger";
+        errorBubble.innerText = "Error: Unable to connect to chatbot service.";
+        chatBody.appendChild(errorBubble);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1135 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Wellness Recommendations | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+/* Premium wellness theme styles */
+.wellness-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+}
+.rec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+@media (max-width: 768px) {
+    .rec-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.rec-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.rec-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+.rec-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.rec-icon {
+    font-size: 1.25rem;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+.rec-icon.fitness { background: #fef2f2; color: #ef4444; }
+.rec-icon.diet { background: #fffbeb; color: #d97706; }
+.rec-icon.mental { background: #f0fdf4; color: #16a34a; }
+.rec-icon.yoga { background: #eef2ff; color: #4f46e5; }
+.rec-icon.video { background: #fff7ed; color: #ea580c; }
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+    width: 100%;
+}
+@media (max-width: 768px) {
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.video-rec-item {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+.video-embed {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+    border: 0;
+    display: block;
+}
+.video-card-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+.video-card-body .btn {
+    margin-top: auto;
+}
+
+#card-video {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+.rec-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+.rec-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    background-color: #f1f5f9;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+.rec-desc {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.peer-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+}
+.peer-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+.peer-list-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.peer-list-item i {
+    color: #10b981;
+    margin-top: 3px;
+}
+.peer-list-item span {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.ai-coach-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(124, 58, 237, 0.05);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.ai-coach-header {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: #ffffff;
+    padding: 24px;
+}
+.ai-coach-header h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+}
+.ai-coach-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.ai-output-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    font-size: 0.92rem;
+    color: #334155;
+    line-height: 1.7;
+    max-height: 480px;
+    overflow-y: auto;
+    font-family: system-ui, -apple-system, sans-serif;
+    margin-bottom: 20px;
+}
+.btn-regenerate {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: #ffffff;
+    border: none;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 8px;
+    transition: transform 0.15s, filter 0.15s;
+    width: 100%;
+}
+.btn-regenerate:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    color: #ffffff;
+}
+.btn-regenerate:active {
+    transform: translateY(0);
+}
+
+.daily-tip-card {
+    background: linear-gradient(135deg, #fff8e7, #f8fafc);
+    border: 1px solid #fcd34d;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.08);
+}
+.daily-tip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.daily-tip-head span:first-child {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #b45309;
+}
+.daily-tip-tag {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+}
+.daily-tip-body {
+    margin: 0;
+    color: #334155;
+    line-height: 1.65;
+    font-size: 0.9rem;
+}
+
+.reminder-toast-stack {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1060;
+    width: min(380px, calc(100vw - 24px));
+}
+
+.reminder-toast {
+    margin-bottom: 12px;
+    border-radius: 14px !important;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18) !important;
+}
+
+.reminder-toast .toast-header {
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    color: #0f172a;
+    border-bottom: 1px solid #dbeafe;
+    padding: 12px 14px;
+}
+
+.reminder-toast .toast-body {
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    padding: 14px;
+}
+
+.reminder-toast .badge-priority {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 800;
+}
+
+.notification-bell {
+    position: relative;
+}
+
+.notification-bell .btn {
+    border-radius: 999px;
+    padding: 0.5rem 0.75rem;
+}
+
+.notification-bell .count-pill {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: #ef4444;
+    color: #fff;
+}
+
+.notification-dropdown {
+    width: 360px;
+    max-width: calc(100vw - 28px);
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+}
+
+.notification-dropdown .dropdown-item {
+    white-space: normal;
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef2ff;
+}
+
+.notification-dropdown .dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.notification-item-message {
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.notification-item-actions {
+    margin-top: 8px;
+}
+
+/* ==============================
+   DARK MODE
+   ============================== */
+
+body.dark-mode {
+    --surface: #111827;
+    --line: #374151;
+    --dark-bg: #0b1120;
+    --dark-card: #111827;
+    --dark-text: #f9fafb;
+    --dark-muted: #cbd5e1;
+}
+
+/* Main section titles */
+body.dark-mode .wellness-section-title {
+    color: #f9fafb !important;
+    border-bottom-color: #374151 !important;
+}
+
+/* Main cards */
+body.dark-mode .rec-card,
+body.dark-mode .peer-card,
+body.dark-mode .ai-coach-card,
+body.dark-mode .glass-card {
+    background: #111827 !important;
+    border-color: #374151 !important;
+    color: #f9fafb !important;
+}
+
+/* Recommendation titles */
+body.dark-mode .rec-title {
+    color: #f9fafb !important;
+}
+
+body.dark-mode .rec-desc {
+    color: #cbd5e1 !important;
+}
+
+/* Badges */
+body.dark-mode .rec-badge {
+    background: #1f2937 !important;
+    color: #e5e7eb !important;
+}
+
+/* Small headings inside recommendation cards */
+body.dark-mode .rec-card h4,
+body.dark-mode .rec-card h5 {
+    color: #f9fafb !important;
+}
+
+/* Voice buttons */
+body.dark-mode .rec-card .btn-light {
+    background: #1f2937 !important;
+    color: #60a5fa !important;
+    border-color: #374151 !important;
+}
+
+/* =================================
+   DAILY WELLNESS TIP
+   ================================= */
+
+body.dark-mode .daily-tip-card {
+    background: linear-gradient(
+        135deg,
+        #29200b,
+        #111827
+    ) !important;
+
+    border-color: #92400e !important;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.10);
+}
+
+body.dark-mode .daily-tip-head span:first-child {
+    color: #fbbf24 !important;
+}
+
+body.dark-mode .daily-tip-tag {
+    background: #451a03 !important;
+    color: #fcd34d !important;
+}
+
+body.dark-mode .daily-tip-body {
+    color: #e5e7eb !important;
+}
+
+/* =================================
+   VIDEO RECOMMENDATIONS
+   ================================= */
+
+body.dark-mode .video-rec-item {
+    background: #111827 !important;
+    border-color: #374151 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .video-card-body {
+    background: #111827 !important;
+    color: #f9fafb !important;
+}
+
+body.dark-mode .video-card-body h4 {
+    color: #f9fafb !important;
+}
+
+body.dark-mode .video-card-body .rec-desc {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .video-card-body .rec-badge {
+    background: #1f2937 !important;
+    color: #e5e7eb !important;
+}
+
+/* Video recommendation heading */
+body.dark-mode #card-video {
+    background: #111827 !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode #card-video .rec-title {
+    color: #f9fafb !important;
+}
+
+/* YouTube buttons */
+body.dark-mode .video-card-body .btn-outline-primary {
+    color: #60a5fa !important;
+    border-color: #3b82f6 !important;
+}
+
+body.dark-mode .video-card-body .btn-outline-primary:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+/* =================================
+   PEER GROUP INSIGHTS
+   ================================= */
+
+body.dark-mode .peer-list-item {
+    border-bottom-color: #374151 !important;
+}
+
+body.dark-mode .peer-list-item span {
+    color: #cbd5e1 !important;
+}
+
+/* =================================
+   AI WELLNESS COACH
+   ================================= */
+
+body.dark-mode .ai-output-box {
+    background: #0f172a !important;
+    border-color: #374151 !important;
+    color: #f9fafb !important;
+}
+
+body.dark-mode .ai-output-box p,
+body.dark-mode .ai-output-box span {
+    color: #e5e7eb !important;
+}
+
+body.dark-mode .ai-output-box h3,
+body.dark-mode .ai-output-box h4,
+body.dark-mode .ai-output-box h5 {
+    color: #c4b5fd !important;
+}
+
+/* =================================
+   WELLNESS REMINDERS
+   ================================= */
+
+body.dark-mode .border.rounded-3.bg-light {
+    background: #1f2937 !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode .border.rounded-3.bg-light .text-dark {
+    color: #f9fafb !important;
+}
+
+body.dark-mode .border.rounded-3.bg-light .text-muted {
+    color: #cbd5e1 !important;
+}
+
+/* =================================
+   NOTIFICATION DROPDOWN
+   ================================= */
+
+body.dark-mode .notification-dropdown {
+    background: #111827 !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode .notification-dropdown .dropdown-item-text {
+    background: #111827 !important;
+    color: #f9fafb !important;
+    border-bottom-color: #374151 !important;
+}
+
+body.dark-mode .notification-dropdown .bg-light {
+    background: #1f2937 !important;
+    color: #f9fafb !important;
+}
+
+body.dark-mode .notification-item-title {
+    color: #f9fafb !important;
+}
+
+body.dark-mode .notification-item-message {
+    color: #cbd5e1 !important;
+}
+
+/* =================================
+   FORM SELECT
+   ================================= */
+
+body.dark-mode .form-select {
+    background-color: #1f2937 !important;
+    color: #f9fafb !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode .form-select option {
+    background-color: #1f2937;
+    color: #f9fafb;
+}
+
+/* =================================
+   LIGHT BUTTONS
+   ================================= */
+
+body.dark-mode .btn-light {
+    background: #1f2937 !important;
+    color: #f9fafb !important;
+    border-color: #374151 !important;
+}
+
+/* =================================
+   MODALS
+   ================================= */
+
+body.dark-mode .modal-content {
+    background: #111827 !important;
+    color: #f9fafb !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode .modal-header,
+body.dark-mode .modal-footer {
+    border-color: #374151 !important;
+}
+
+body.dark-mode .close-btn {
+    color: #f9fafb !important;
+}
+
+/* =================================
+   EMPTY STATE
+   ================================= */
+
+body.dark-mode .text-muted {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .text-dark {
+    color: #f9fafb !important;
+}
+
+</style>
+
+<div class="dashboard-header mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <p class="eyebrow text-primary">Module 4</p>
+        {% if selected_employee %}
+            <h1 class="mb-0">Recommendations: {{ selected_employee.full_name }}</h1>
+        {% else %}
+            <h1 class="mb-0">Personalized Wellness Recommendation System</h1>
+        {% endif %}
+    </div>
+    {% if record %}
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="dropdown notification-bell">
+            <button class="btn btn-light btn-sm dropdown-toggle shadow-sm border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-bell text-primary"></i>
+                {% if unread_reminders %}
+                    <span class="count-pill">{{ unread_reminders|length }}</span>
+                {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notification-dropdown p-0">
+                <div class="px-3 py-2 border-bottom bg-light">
+                    <strong>All Wellness Notifications</strong>
+                </div>
+                {% for reminder in unread_reminders %}
+                    <div class="dropdown-item-text px-3 py-2">
+                        <div class="notification-item-title">{{ reminder.title }}</div>
+                        <div class="notification-item-message">{{ reminder.message }}</div>
+                        {% if current_user.role == 'employee' %}
+                        <div class="notification-item-actions">
+                            <form method="post" action="{{ url_for('module4.mark_reminder_read', reminder_id=reminder.id) }}">
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Mark as Read</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="px-3 py-3 text-muted small">No reminders currently generated for this profile.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="{{ url_for('module2.download_report') }}" class="btn btn-outline-success btn-sm rounded-pill px-3 shadow-sm font-weight-bold">
+            <i class="fa-solid fa-download me-2"></i>Download Health Report
+        </a>
+        <button id="globalVoiceBtn" type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm font-weight-bold" onclick="speakAllRecommendations()">
+            <i class="fa-solid fa-volume-high me-2"></i><span id="globalVoiceText">Listen to Recommendations</span>
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Admin Selection Toolbar (Admin only) -->
+{% if current_user.role == 'admin' %}
+<div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h5 class="fw-bold mb-0" style="font-size: 0.95rem; color: #475569;">
+            <i class="fa-solid fa-users-viewfinder me-2 text-primary"></i>Inspect Employee Recommendations
+        </h5>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select class="form-select form-select-sm" name="employee_id" style="width: 250px;" required>
+            <option value="">-- Select Employee --</option>
+            {% for emp in employees %}
+                <option value="{{ emp.id }}" {% if selected_employee and selected_employee.id == emp.id %}selected{% endif %}>{{ emp.full_name }} ({{ emp.department }})</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm px-3" type="submit">Inspect Profile</button>
+    </form>
+</div>
+{% endif %}
+
+{% if record %}
+<div class="row g-4">
+    <!-- Left Column: Content-based & Peer Recommendations -->
+    <div class="col-xl-8">
+        <!-- Content-Based Section -->
+        <div class="glass-card p-4 mb-4">
+            <h2 class="wellness-section-title d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-notes-medical me-2 text-primary"></i>Profile-Matched Action Plans</span>
+            </h2>
+            <div class="rec-grid">
+                <!-- Fitness Block -->
+                <div class="rec-card" id="card-fitness">
+                    <div class="rec-header justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rec-icon fitness"><i class="fa-solid fa-dumbbell"></i></div>
+                            <h3 class="rec-title">Fitness &amp; Exercise</h3>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light text-primary rounded-circle p-2 border-0" onclick="speakCard('card-fitness')" title="Listen to Fitness Plan">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    {% for item in fitness_recs %}
+                        <div class="mb-3">
+                            <span class="rec-badge">{{ item.duration }} | {{ item.frequency }}</span>
+                            <h4 class="h6 fw-bold mb-1 text-dark">{{ item.title }}</h4>
+                            <p class="rec-desc">{{ item.details }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Diet Block -->
+                <div class="rec-card" id="card-diet">
+                    <div class="rec-header justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rec-icon diet"><i class="fa-solid fa-plate-wheat"></i></div>
+                            <h3 class="rec-title">Diet &amp; Nutrition</h3>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light text-warning rounded-circle p-2 border-0" onclick="speakCard('card-diet')" title="Listen to Diet Plan">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    {% for item in diet_recs %}
+                        <div class="mb-3">
+                            <span class="rec-badge">{{ item.calories }}</span>
+                            <h4 class="h6 fw-bold mb-1 text-dark">{{ item.title }}</h4>
+                            <p class="rec-desc">{{ item.details }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Mindfulness Block -->
+                <div class="rec-card" id="card-mental">
+                    <div class="rec-header justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rec-icon mental"><i class="fa-solid fa-spa"></i></div>
+                            <h3 class="rec-title">Mindfulness &amp; Meditation</h3>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light text-success rounded-circle p-2 border-0" onclick="speakCard('card-mental')" title="Listen to Mindfulness Plan">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    {% for item in mental_recs %}
+                        <div class="mb-3">
+                            <span class="rec-badge">{{ item.schedule }}</span>
+                            <h4 class="h6 fw-bold mb-1 text-dark">{{ item.title }}</h4>
+                            <p class="rec-desc">{{ item.details }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Yoga Block -->
+                <div class="rec-card" id="card-yoga">
+                    <div class="rec-header justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rec-icon yoga"><i class="fa-solid fa-child-yoga"></i></div>
+                            <h3 class="rec-title">Yoga Routines</h3>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light text-indigo rounded-circle p-2 border-0" onclick="speakCard('card-yoga')" title="Listen to Yoga Plan">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    {% for item in yoga_recs %}
+                        <div class="mb-3">
+                            <span class="rec-badge">{{ item.duration }}</span>
+                            <h4 class="h6 fw-bold mb-1 text-dark">{{ item.title }}</h4>
+                            <p class="rec-desc">{{ item.details }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Video Recommendation Block -->
+                <div class="rec-card" id="card-video">
+                    <div class="rec-header justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rec-icon video"><i class="fa-solid fa-video"></i></div>
+                            <h3 class="rec-title">Video Recommendations</h3>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light text-orange rounded-circle p-2 border-0" onclick="speakCard('card-video')" title="Listen to Video Recommendations">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="video-grid">
+                        {% if video_recs %}
+                            {% for item in video_recs %}
+                            <div class="video-rec-item">
+                                <iframe
+                                    class="video-embed"
+                                    src="{{ item.embed_url }}"
+                                    title="{{ item.title }}"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allowfullscreen>
+                                </iframe>
+                                <div class="video-card-body">
+                                    <span class="rec-badge">Video Guide</span>
+                                    <h4 class="h6 fw-bold mb-1 text-dark">{{ item.title }}</h4>
+                                    <p class="rec-desc mb-2">{{ item.details }}</p>
+                                    <a href="{{ item.watch_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">Watch on YouTube</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="video-rec-item">
+                                <iframe
+                                    class="video-embed"
+                                    src="https://www.youtube.com/embed/vF2emoRdCPs"
+                                    title="How Workplace Wellness Programs Benefit Employees (3 Minutes)"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allowfullscreen>
+                                </iframe>
+                                <div class="video-card-body">
+                                    <span class="rec-badge">Video Guide</span>
+                                    <h4 class="h6 fw-bold mb-1 text-dark">How Workplace Wellness Programs Benefit Employees (3 Minutes)</h4>
+                                    <p class="rec-desc mb-2">A short workplace wellness video explaining how companies can improve employee health and engagement through thoughtful wellness programs.</p>
+                                    <a href="https://www.youtube.com/watch?v=vF2emoRdCPs" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">Watch on YouTube</a>
+                                </div>
+                            </div>
+
+                            <div class="video-rec-item">
+                                <iframe
+                                    class="video-embed"
+                                    src="https://www.youtube.com/embed/F44zYHCaXZA"
+                                    title="Corporate Yoga &amp; Wellness | Yogacharya Dr. Rajeev Kumar on Stress &amp; Workplace Health | Full Podcast"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allowfullscreen>
+                                </iframe>
+                                <div class="video-card-body">
+                                    <span class="rec-badge">Video Guide</span>
+                                    <h4 class="h6 fw-bold mb-1 text-dark">Corporate Yoga &amp; Wellness | Yogacharya Dr. Rajeev Kumar on Stress &amp; Workplace Health | Full Podcast</h4>
+                                    <p class="rec-desc mb-2">A workplace wellness podcast highlighting yoga, stress management, and healthy office habits.</p>
+                                    <a href="https://www.youtube.com/watch?v=F44zYHCaXZA" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">Watch on YouTube</a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Collaborative Filtering Section -->
+        <div class="peer-card" id="card-peer">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="wellness-section-title mb-0 border-0 pb-0">
+                    <i class="fa-solid fa-users me-2 text-primary"></i>Peer Group Insights (Collaborative Filtering)
+                </h2>
+                <button type="button" class="btn btn-sm btn-light text-primary rounded-circle p-2 border-0" onclick="speakCard('card-peer')" title="Listen to Peer Insights">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+            <p class="text-muted small mb-3">Habits and workouts recommended based on positive health indicators from similar employee profiles.</p>
+            <div class="peer-list">
+                {% for tip in collaborative_recs %}
+                    <div class="peer-list-item">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>{{ tip }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="glass-card p-4 mt-4">
+            <h2 class="wellness-section-title d-flex justify-content-between align-items-center mb-3">
+                <span><i class="fa-solid fa-bell me-2 text-primary"></i>Wellness Reminders &amp; Notifications</span>
+            </h2>
+            <div class="d-flex flex-column gap-3">
+                {% for reminder in reminders %}
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-bold text-dark">{{ reminder.title }}</div>
+                                <div class="small text-muted mt-1">{{ reminder.message }}</div>
+                            </div>
+                            <div class="small text-uppercase fw-bold text-{{ 'danger' if reminder.priority == 'high' else 'warning' if reminder.priority == 'medium' else 'success' }}">
+                                {{ reminder.priority }}
+                            </div>
+                        </div>
+                        {% if current_user.role == 'employee' %}
+                        <form method="post" action="{{ url_for('module4.mark_reminder_read', reminder_id=reminder.id) }}" class="mt-3">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Mark as Read</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="text-muted small">No reminders currently generated for this profile.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Daily Wellness Tip + Generative AI Coach (Qwen) -->
+    <div class="col-xl-4">
+        <div class="daily-tip-card">
+            <div class="daily-tip-head">
+                <span><i class="fa-solid fa-sun me-2"></i>Daily Wellness Tip</span>
+                <span class="daily-tip-tag">Today</span>
+            </div>
+            <p class="daily-tip-body">{{ daily_tip }}</p>
+        </div>
+
+        <div class="ai-coach-card">
+            <div class="ai-coach-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Qwen AI Wellness Coach</h3>
+                    <p class="small mb-0 mt-1 opacity-75">Tailored strategies with local LLM orchestration.</p>
+                </div>
+                {% if ai_plan %}
+                <button type="button" class="btn btn-sm btn-light text-purple rounded-circle p-2 border-0 shadow-sm" onclick="speakAiPlan()" title="Voice Assistance for AI Plan">
+                    <i class="fa-solid fa-volume-high" style="color: #7c3aed;"></i>
+                </button>
+                {% endif %}
+            </div>
+            <div class="ai-coach-body">
+                {% if ai_plan %}
+                    <div id="rawAiPlanText" style="display: none;">{{ ai_plan.plan_text }}</div>
+                    <div id="formattedAiPlan" class="ai-output-box flex-grow-1"></div>
+                    
+                    <div class="d-flex gap-2 mt-2 mb-3">
+                        <button type="button" id="voicePlanBtn" class="btn btn-outline-primary flex-grow-1 font-weight-bold" onclick="speakAiPlan()">
+                            <i class="fa-solid fa-circle-play me-2"></i><span id="voicePlanText">Voice Assistance</span>
+                        </button>
+                        <button type="button" id="stopVoiceBtn" class="btn btn-outline-danger d-none" onclick="stopSpeech()">
+                            <i class="fa-solid fa-square"></i>
+                        </button>
+                    </div>
+
+                    <form action="{{ url_for('module4.generate_ai', employee_id=selected_uid) }}" method="post" class="mt-auto">
+                        <button class="btn btn-regenerate" type="submit">
+                            <i class="fa-solid fa-arrows-rotate me-2"></i>Regenerate AI Plan
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="text-center py-5 my-auto text-muted d-flex flex-column align-items-center justify-content-center flex-grow-1">
+                        <i class="fa-solid fa-robot fa-3x mb-3 text-muted" style="opacity: 0.3;"></i>
+                        <p class="small mb-3">No AI Wellness plan has been generated yet for this profile.</p>
+                        <form action="{{ url_for('module4.generate_ai', employee_id=selected_uid) }}" method="post">
+                            <button class="btn btn-regenerate px-4" type="submit" style="width: auto;">
+                                <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate AI Plan
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="glass-card text-center py-5">
+    <i class="fa-solid fa-folder-open fa-3x text-muted mb-3" style="opacity: 0.3;"></i>
+    {% if current_user.role == 'admin' %}
+        <p class="text-muted">Please select an employee with a logged health record to view recommendations.</p>
+    {% else %}
+        <p class="text-muted">Please add a health record first to generate custom recommendations.</p>
+        <a href="{{ url_for('module2.add_record') }}" class="btn btn-primary px-4 py-2 mt-2">Log Health Record</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const rawBox = document.getElementById("rawAiPlanText");
+    const formattedBox = document.getElementById("formattedAiPlan");
+    
+    if (rawBox && formattedBox) {
+        const md = rawBox.innerHTML;
+        const html = parseMarkdown(md);
+        formattedBox.innerHTML = html;
+    }
+    
+    function parseMarkdown(md) {
+        if (!md) return "";
+        
+        let escaped = md
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+            
+        let lines = escaped.split(/\r?\n/);
+        let html = "";
+        
+        for (let line of lines) {
+            let trimmed = line.trim();
+            if (!trimmed) {
+                continue;
+            }
+            
+            if (trimmed.startsWith("###")) {
+                let title = trimmed.replace(/^###s*/, "");
+                html += `<h5 class="fw-bold mt-4 mb-2" style="color: #4f46e5; border-left: 3px solid #7c3aed; padding-left: 8px;">${title}</h5>`;
+            } else if (trimmed.startsWith("##")) {
+                let title = trimmed.replace(/^##s*/, "");
+                html += `<h4 class="fw-bold mt-4 mb-2" style="color: #312e81;">${title}</h4>`;
+            } else if (trimmed.startsWith("#")) {
+                let title = trimmed.replace(/^#s*/, "");
+                html += `<h3 class="fw-bold mt-4 mb-2" style="color: #1e1b4b;">${title}</h3>`;
+            }
+            else if (trimmed.startsWith("*") || trimmed.startsWith("-")) {
+                let content = trimmed.replace(/^[\*\-]\s*/, "");
+                content = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                html += `<div class="d-flex align-items-start gap-2 mb-2" style="padding-left: 4px;">
+                    <i class="fa-solid fa-circle-chevron-right mt-1" style="font-size: 0.8rem; color: #7c3aed;"></i>
+                    <span style="color: #334155; font-size: 0.88rem;">${content}</span>
+                </div>`;
+            }
+            else {
+                let content = trimmed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                html += `<p class="mb-2 text-muted" style="font-size: 0.88rem; line-height: 1.6;">${content}</p>`;
+            }
+        }
+        return html;
+    }
+});
+
+// Voice Assistance Functions (Web Speech API)
+let currentSpeech = null;
+
+function stopSpeech() {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    const voicePlanText = document.getElementById("voicePlanText");
+    const globalVoiceText = document.getElementById("globalVoiceText");
+    const stopBtn = document.getElementById("stopVoiceBtn");
+    
+    if (voicePlanText) voicePlanText.innerText = "Voice Assistance";
+    if (globalVoiceText) globalVoiceText.innerText = "Listen to Recommendations";
+    if (stopBtn) stopBtn.classList.add("d-none");
+}
+
+function speakText(text, onEndCallback) {
+    if (!('speechSynthesis' in window)) {
+        alert("Voice Assistance is not supported in your browser. Please use Chrome, Edge, or Safari.");
+        return;
+    }
+
+    window.speechSynthesis.cancel(); // Stop any active speech
+
+    // Strip Markdown/HTML formatting for clean speech reading
+    const cleanText = text.replace(/<[^>]*>/g, '')
+                          .replace(/[\*\_#]/g, '')
+                          .replace(/&amp;/g, '&')
+                          .replace(/&lt;/g, '<')
+                          .replace(/&gt;/g, '>')
+                          .trim();
+
+    if (!cleanText) return;
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.rate = 0.95; // Speech speed
+    utterance.pitch = 1.0;
+
+    const stopBtn = document.getElementById("stopVoiceBtn");
+    if (stopBtn) stopBtn.classList.remove("d-none");
+
+    utterance.onend = function() {
+        if (stopBtn) stopBtn.classList.add("d-none");
+        if (onEndCallback) onEndCallback();
+    };
+
+    utterance.onerror = function() {
+        if (stopBtn) stopBtn.classList.add("d-none");
+        if (onEndCallback) onEndCallback();
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function speakCard(cardId) {
+    const cardEl = document.getElementById(cardId);
+    if (!cardEl) return;
+    speakText(cardEl.innerText);
+}
+
+function speakAiPlan() {
+    const rawBox = document.getElementById("rawAiPlanText");
+    const voicePlanText = document.getElementById("voicePlanText");
+    
+    if (!rawBox || !rawBox.innerText.trim()) {
+        alert("Please generate an AI plan first.");
+        return;
+    }
+
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+    }
+
+    if (voicePlanText) voicePlanText.innerText = "Speaking AI Plan...";
+    speakText(rawBox.innerText, function() {
+        if (voicePlanText) voicePlanText.innerText = "Voice Assistance";
+    });
+}
+
+function speakAllRecommendations() {
+    const globalVoiceText = document.getElementById("globalVoiceText");
+    
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+    }
+
+    const cards = ["card-fitness", "card-diet", "card-mental", "card-yoga", "card-video", "card-peer"];
+    let fullText = "Here are your personalized health recommendations. ";
+    
+    cards.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            fullText += el.innerText + ". ";
+        }
+    });
+
+    const rawBox = document.getElementById("rawAiPlanText");
+    if (rawBox && rawBox.innerText.trim()) {
+        fullText += " Here is your AI Wellness Coach Plan: " + rawBox.innerText;
+    }
+
+    if (globalVoiceText) globalVoiceText.innerText = "Speaking All...";
+    speakText(fullText, function() {
+        if (globalVoiceText) globalVoiceText.innerText = "Listen to Recommendations";
+    });
+}
+</script>
+{% endblock %}

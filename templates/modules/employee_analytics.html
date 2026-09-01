@@ -1,0 +1,453 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Personal Analytics | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+.personal-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+}
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.kpi-num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.kpi-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.kpi-icon {
+    font-size: 1.8rem;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+.kpi-icon.wellness { background: #e0f2fe; color: #0284c7; }
+.kpi-icon.absenteeism { background: #fee2e2; color: #ef4444; }
+.kpi-icon.sleep { background: #dcfce7; color: #16a34a; }
+.kpi-icon.risk { background: #fffbeb; color: #d97706; }
+
+body.dark-mode .personal-section-title{
+    color: white !important;
+}
+
+body.dark-mode .kpi-num{
+    color: white !important;
+}
+
+body.dark-mode .kpi-label{
+    color: #cccccc !important;
+}
+
+body.dark-mode .kpi-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+body.dark-mode table th,
+body.dark-mode table td{
+    color: white !important;
+}
+
+body.dark-mode .text-dark{
+    color: white !important;
+}
+
+body.dark-mode .text-muted{
+    color: #cccccc !important;
+}
+
+/* STATUS OVERVIEW FIX */
+
+body.dark-mode .table,
+body.dark-mode .table td,
+body.dark-mode .table th {
+    color: #ffffff !important;
+}
+
+body.dark-mode .text-dark {
+    color: #ffffff !important;
+}
+
+body.dark-mode .glass-card {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+}
+
+body.dark-mode .table-borderless tbody tr td,
+body.dark-mode .table-borderless tbody tr th {
+    background: transparent !important;
+}
+
+</style>
+
+<div class="dashboard-header mb-4">
+    <div>
+        <p class="eyebrow text-primary">Module 6 Personal</p>
+        {% if selected_employee %}
+            <h1>Inspect Analytics: {{ selected_employee.full_name }}</h1>
+        {% else %}
+            <h1>Personal Health &amp; Wellness Analytics</h1>
+        {% endif %}
+    </div>
+    {% if selected_employee %}
+        <a class="btn btn-outline-primary" href="{{ url_for('module6.index') }}"><i class="fa-solid fa-arrow-left me-2"></i>Back to Org Dashboard</a>
+    {% endif %}
+</div>
+
+<!-- Admin Selection Toolbar (Admin only) -->
+{% if current_user.role == 'admin' %}
+<div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h5 class="fw-bold mb-0" style="font-size: 0.95rem; color: #475569;">
+            <i class="fa-solid fa-users-viewfinder me-2 text-primary"></i>Inspect Different Employee
+        </h5>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select class="form-select form-select-sm" name="employee_id" style="width: 250px;" required>
+            <option value="">-- Select Employee --</option>
+            {% for emp in employees %}
+                <option value="{{ emp.id }}" {% if selected_employee and selected_employee.id == emp.id %}selected{% endif %}>{{ emp.full_name }} ({{ emp.department }})</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm px-3" type="submit">Inspect Profile</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- Top Personal KPIs Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Wellness Score</div>
+                <div class="kpi-num">{{ wellness_score }}/100</div>
+            </div>
+            <div class="kpi-icon wellness"><i class="fa-solid fa-chart-line"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Absenteeism Rate</div>
+                <div class="kpi-num">{{ (100 - attendance)|round(1) }}%</div>
+            </div>
+            <div class="kpi-icon absenteeism"><i class="fa-solid fa-calendar-minus"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Avg Sleep Hours</div>
+                <div class="kpi-num">{{ sleep_hours }} hrs</div>
+            </div>
+            <div class="kpi-icon sleep"><i class="fa-solid fa-bed"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Health Risk Score</div>
+                <div class="kpi-num">{{ risk_score }}%</div>
+            </div>
+            <div class="kpi-icon risk"><i class="fa-solid fa-heart-pulse"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Chart: Personal Mood Polarity timeline -->
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <h2 class="personal-section-title"><i class="fa-solid fa-chart-area me-2 text-primary"></i>Historical Sentiment Trajectory</h2>
+            <p class="text-muted small mb-3">Timeline monitoring emotional polarity index values mapped from your feedback journals.</p>
+            <div style="height: 250px; position: relative;">
+                {% if dates %}
+                    <canvas id="personalMoodChart"></canvas>
+                {% else %}
+                    <div class="text-center py-5 text-muted small">No mood logs logged yet. Submit a journal to view the timeline.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Health details cards -->
+    <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h2 class="personal-section-title"><i class="fa-solid fa-shield-halved me-2 text-primary"></i>Status Overview</h2>
+            {% if record %}
+                <table class="table table-borderless table-sm small text-muted">
+                    <tr>
+                        <th class="text-dark">BMI Index:</th>
+                        <td>{{ record.bmi }} ({{ record.bmi_category }})</td>
+                    </tr>
+                    <tr>
+                        <th class="text-dark">Heart Rate:</th>
+                        <td>{{ record.heart_rate }} bpm</td>
+                    </tr>
+                    <tr>
+                        <th class="text-dark">Water Intake:</th>
+                        <td>{{ record.daily_water_litres }} Litres/day</td>
+                    </tr>
+                    <tr>
+                        <th class="text-dark">Stress Level:</th>
+                        <td>{{ record.stress_level }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-dark">Steps/Day:</th>
+                        <td>{{ record.daily_step_count or '0' }} steps</td>
+                    </tr>
+                </table>
+            {% else %}
+                <p class="text-muted small">No health summary logged yet for this employee profile.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <!-- Chart 2: Employee vs Org Average Comparison -->
+    <div class="col-lg-7">
+        <div class="glass-card p-4">
+            <h2 class="personal-section-title"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Biometric Performance vs. Company Average</h2>
+            <p class="text-muted small mb-3">Compares your direct metrics against the company-wide average benchmarks (scaled for comparative consistency).</p>
+            <div style="height: 240px; position: relative;">
+                <canvas id="personalCompareChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 3: Sentiment Distribution -->
+    <div class="col-lg-5">
+        <div class="glass-card p-4">
+            <h2 class="personal-section-title"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Journal Sentiment Distribution</h2>
+            <p class="text-muted small mb-3">Doughnut breakdown of emotional logs logged across your journals (Positive vs. Neutral vs. Negative).</p>
+            <div style="height: 240px; position: relative;">
+                {% if dates %}
+                    <canvas id="personalSentimentChart"></canvas>
+                {% else %}
+                    <div class="text-center py-5 text-muted small">No emotional records found. Log your mood to see the breakdown.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const darkMode = document.body.classList.contains("dark-mode");
+
+const textColor = darkMode ? "#ffffff" : "#172033";
+
+const gridColor = darkMode
+    ? "rgba(255,255,255,0.15)"
+    : "rgba(0,0,0,0.1)";
+    // 1. Comparison Bar Chart (Employee vs. Org average)
+    const compareCtx = document.getElementById('personalCompareChart').getContext('2d');
+    new Chart(compareCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Wellness Score', 'Sleep (x10)', 'Water (x25)', 'Steps (/100)'],
+            datasets: [
+                {
+                    label: 'This Profile',
+                    data: [
+                        {{ wellness_score }},
+                        {{ sleep_hours * 10 }},
+                        {{ water_intake * 25 }},
+                        {{ steps / 100 }}
+                    ],
+                    backgroundColor: 'rgba(79, 70, 229, 0.8)',
+                    borderRadius: 6
+                },
+                {
+                    label: 'Company Avg',
+                    data: [
+                        {{ comp_metrics.avg_wellness }},
+                        {{ comp_metrics.avg_sleep * 10 }},
+                        {{ comp_metrics.avg_water * 25 }},
+                        {{ comp_metrics.avg_steps / 100 }}
+                    ],
+                    backgroundColor: 'rgba(16, 185, 129, 0.5)',
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+        legend: {
+            labels: {
+                color: textColor
+            }
+        }
+    },
+
+    scales: {
+
+        x: {
+            ticks: {
+                color: textColor
+            },
+            grid: {
+                color: gridColor
+            }
+        },
+
+        y: {
+            beginAtZero: true,
+            max: 100,
+
+            ticks: {
+                color: textColor
+            },
+
+            grid: {
+                color: gridColor
+            }
+        }
+
+    }
+
+}
+    });
+
+    {% if dates %}
+    // 2. Personal Mood Chart
+    const ctx = document.getElementById('personalMoodChart').getContext('2d');
+    const dates = {{ dates|tojson }};
+    const polarityValues = {{ polarities|tojson }};
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Sentiment Polarity',
+                data: polarityValues,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointBorderColor: '#4f46e5'
+            }]
+        },
+        options: {
+
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+        legend: {
+            display: false
+        }
+    },
+
+    scales: {
+
+        x: {
+
+            ticks: {
+                color: textColor
+            },
+
+            grid: {
+                color: gridColor
+            }
+
+        },
+
+        y: {
+
+            min: -1.0,
+            max: 1.0,
+
+            ticks: {
+                color: textColor
+            },
+
+            grid: {
+                color: gridColor
+            }
+
+        }
+
+    }
+
+}
+    });
+
+    // 3. Personal Sentiment Distribution Doughnut Chart
+    const sentimentCtx = document.getElementById('personalSentimentChart').getContext('2d');
+    const sentimentCounts = {{ sentiment_counts|tojson }};
+    new Chart(sentimentCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Positive', 'Neutral', 'Negative'],
+            datasets: [{
+                data: sentimentCounts,
+                backgroundColor: ['#10b981', '#64748b', '#ef4444'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+
+        legend: {
+
+            position: 'bottom',
+
+            labels: {
+
+                color: textColor,
+                boxWidth: 12,
+
+                font: {
+                    size: 10
+                }
+
+            }
+
+        }
+
+    }
+
+}
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

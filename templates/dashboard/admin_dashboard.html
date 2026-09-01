@@ -1,0 +1,342 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Admin Dashboard | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+/* Premium dashboard layout styles */
+.admin-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.admin-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+.admin-card-icon {
+    font-size: 1.6rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+.admin-card-icon.employees { background: #e0f2fe; color: #0284c7; }
+.admin-card-icon.health { background: #fef2f2; color: #ef4444; }
+.admin-card-icon.prediction { background: #faf5ff; color: #a855f7; }
+.admin-card-icon.recommendation { background: #fffbeb; color: #d97706; }
+.admin-card-icon.mental { background: #f0fdf4; color: #16a34a; }
+.admin-card-icon.analytics { background: #ecfeff; color: #0891b2; }
+
+.admin-card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+.admin-card-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    flex-grow: 1;
+}
+.admin-card-link {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #4f46e5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+.admin-card-link:hover {
+    color: #3730a3;
+}
+
+/* ==========================================
+        ADMIN DASHBOARD DARK MODE FIX
+========================================== */
+
+
+/* Admin Cards */
+
+body.dark-mode .admin-card {
+
+    background:#111827 !important;
+    border-color:rgba(255,255,255,0.15) !important;
+    box-shadow:0 8px 25px rgba(0,0,0,0.3);
+
+}
+
+
+body.dark-mode .admin-card:hover {
+
+    box-shadow:0 12px 30px rgba(0,0,0,0.5);
+
+}
+
+
+
+/* Card Titles */
+
+body.dark-mode .admin-card-title {
+
+    color:#ffffff !important;
+
+}
+
+
+
+/* Card Description */
+
+body.dark-mode .admin-card-desc {
+
+    color:#cbd5e1 !important;
+
+}
+
+
+
+/* Small muted text */
+
+body.dark-mode .admin-card .text-muted {
+
+    color:#94a3b8 !important;
+
+}
+
+
+
+/* Links */
+
+body.dark-mode .admin-card-link {
+
+    color:#a78bfa !important;
+
+}
+
+
+body.dark-mode .admin-card-link:hover {
+
+    color:#c4b5fd !important;
+
+}
+
+
+
+/* Icons Background Dark Fix */
+
+
+body.dark-mode .admin-card-icon.employees {
+
+    background:rgba(2,132,199,0.15) !important;
+
+}
+
+
+body.dark-mode .admin-card-icon.health {
+
+    background:rgba(239,68,68,0.15) !important;
+
+}
+
+
+body.dark-mode .admin-card-icon.prediction {
+
+    background:rgba(168,85,247,0.15) !important;
+
+}
+
+
+body.dark-mode .admin-card-icon.recommendation {
+
+    background:rgba(217,119,6,0.15) !important;
+
+}
+
+
+body.dark-mode .admin-card-icon.mental {
+
+    background:rgba(22,163,74,0.15) !important;
+
+}
+
+
+body.dark-mode .admin-card-icon.analytics {
+
+    background:rgba(8,145,178,0.15) !important;
+
+}
+
+
+
+/* Delete Employee Card */
+
+body.dark-mode .card {
+
+    background:#111827 !important;
+    color:white !important;
+    border-color:rgba(255,255,255,0.15) !important;
+
+}
+
+
+body.dark-mode .card h4 {
+
+    color:white !important;
+
+}
+
+
+/* Input */
+
+body.dark-mode .form-control {
+
+    background:#1e293b !important;
+    color:white !important;
+    border-color:#475569 !important;
+
+}
+
+
+body.dark-mode .form-control::placeholder {
+
+    color:#94a3b8 !important;
+
+}
+
+
+
+/* Dashboard Header */
+
+body.dark-mode .dashboard-header h1 {
+
+    color:white !important;
+
+}
+
+
+body.dark-mode .dashboard-header p {
+
+    color:#cbd5e1 !important;
+
+}
+
+</style>
+
+<div class="dashboard-header">
+    <div>
+        <p class="eyebrow text-primary">Admin Console</p>
+        <h1>Employee Wellness Management Analytics</h1>
+    </div>
+    <span class="badge rounded-pill text-bg-primary">Enterprise View</span>
+</div>
+
+<div class="row g-4">
+    <!-- Card 1: Employee Count -->
+    <div class="col-sm-6 col-xl-4">
+        <div class="admin-card">
+            <div class="admin-card-icon employees"><i class="fa-solid fa-users"></i></div>
+            <h2 class="admin-card-title">Employee Directory</h2>
+            <p class="admin-card-desc">Currently tracking <strong>{{ employee_count }}</strong> registered employees in the organization.</p>
+            <span class="text-muted small">Registered staff directory</span>
+        </div>
+    </div>
+    
+    <!-- Card 2: Health Data -->
+    <div class="col-sm-6 col-xl-4">
+        <div class="admin-card">
+            <div class="admin-card-icon health"><i class="fa-solid fa-notes-medical"></i></div>
+            <h2 class="admin-card-title">Employee Health Data</h2>
+            <p class="admin-card-desc">Review personal logs, blood pressure, BMI, and vital statistics indices in the log directory.</p>
+            <a href="{{ url_for('module2.index') }}" class="admin-card-link">
+                View Health Directory <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Card 3: Prediction -->
+    <div class="col-sm-6 col-xl-4">
+        <div class="admin-card">
+            <div class="admin-card-icon prediction"><i class="fa-solid fa-brain"></i></div>
+            <h2 class="admin-card-title">Wellness Risk Prediction</h2>
+            <p class="admin-card-desc">Audit employee stress, burnout, and hypertension risks using the trained ML model matrix.</p>
+            <a href="{{ url_for('module3.index') }}" class="admin-card-link">
+                Forecast Wellness Risks <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Card 4: Recommendation -->
+    <div class="col-sm-6 col-xl-4">
+        <div class="admin-card">
+            <div class="admin-card-icon recommendation"><i class="fa-solid fa-lightbulb"></i></div>
+            <h2 class="admin-card-title">Wellness Recommendations</h2>
+            <p class="admin-card-desc">Check active content-based and collaborative-filtering recommendations matching biometrics.</p>
+            <a href="{{ url_for('module4.index') }}" class="admin-card-link">
+                Access Wellness Plans <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Card 5: Mental Health -->
+    <div class="col-sm-6 col-xl-4">
+        <div class="admin-card">
+            <div class="admin-card-icon mental"><i class="fa-solid fa-face-smile"></i></div>
+            <h2 class="admin-card-title">Mental Health Analytics</h2>
+            <p class="admin-card-desc">Analyze employee feedback texts anonymously using TextBlob NLP sentiment models.</p>
+            <a href="{{ url_for('module5.index') }}" class="admin-card-link">
+                Audit Sentiment Logs <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Card 6: Analytics -->
+    <div class="col-sm-6 col-xl-4">
+        <div class="admin-card">
+            <div class="admin-card-icon analytics"><i class="fa-solid fa-chart-pie"></i></div>
+            <h2 class="admin-card-title">Dashboard &amp; Analytics</h2>
+            <p class="admin-card-desc">Visualize organization-wide wellness KPIs, productivity indices, and predictive trend curves.</p>
+            <a href="{{ url_for('module6.index') }}" class="admin-card-link">
+                View Performance BI <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 shadow-sm">
+
+    <h4>Delete Employee Account</h4>
+
+    <form action="{{ url_for('module6.delete_employee') }}"
+          method="POST">
+
+        <input type="text"
+               name="employee_id"
+               class="form-control"
+               placeholder="Enter Employee ID"
+               required>
+
+        <br>
+
+        <button type="submit"
+                class="btn btn-danger"
+                onclick="return confirm('Are you sure you want to delete this employee account?')">
+
+            Delete Employee
+
+        </button>
+
+    </form>
+
+</div>
+{% endblock %}

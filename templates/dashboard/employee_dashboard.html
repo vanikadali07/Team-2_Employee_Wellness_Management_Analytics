@@ -1,0 +1,460 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Employee Dashboard | Employee Wellness{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    /* =================================
+   PROFILE DETAILS TABLE DARK MODE
+================================= */
+
+body.dark-mode .glass-card table.table-borderless th,
+body.dark-mode .glass-card table.table-borderless td {
+
+    color: #ffffff !important;
+    background: transparent !important;
+
+}
+
+
+body.dark-mode .glass-card table.table-borderless th {
+
+    font-weight: 600 !important;
+
+}
+
+
+body.dark-mode .glass-card table.table-borderless td {
+
+    color: #e5e7eb !important;
+
+}
+
+
+/* Horizontal line */
+body.dark-mode .glass-card hr {
+
+    border-color: rgba(255,255,255,0.2) !important;
+
+}
+
+
+/* Active badge */
+body.dark-mode .badge.bg-success {
+
+    color:white !important;
+
+}
+
+/* =================================
+   DASHBOARD HEALTH SUMMARY DARK FIX
+================================= */
+
+
+/* Health Summary Table */
+body.dark-mode .glass-card .table td,
+body.dark-mode .glass-card .table th,
+body.dark-mode .table td,
+body.dark-mode .table th {
+
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+
+/* Table rows */
+body.dark-mode .table tr {
+
+    border-color: rgba(255,255,255,0.15) !important;
+
+}
+
+
+/* Hover effect */
+body.dark-mode .table-hover tbody tr:hover {
+
+    background: rgba(139,92,246,0.15) !important;
+
+}
+
+
+/* Text end values */
+body.dark-mode .fw-semibold {
+
+    color:#ffffff !important;
+
+}
+
+
+/* Wellness Score Number */
+body.dark-mode .text-dark {
+
+    color:#ffffff !important;
+
+}
+
+
+/* Quote Card Dark Mode */
+body.dark-mode .card.bg-light {
+
+    background:#1f2937 !important;
+
+}
+
+
+body.dark-mode .card.bg-light p {
+
+    color:#ffffff !important;
+
+}
+
+
+body.dark-mode .card.bg-light small {
+
+    color:#d1d5db !important;
+
+}
+
+</style>
+
+<div class="dashboard-header mb-4">
+    <div>
+        <p class="eyebrow text-primary mb-1">Employee Portal</p>
+        <h2 class="fw-bold">Welcome, {{ current_user.first_name }}</h2>
+        <p class="text-muted mb-0">
+            Monitor your health profile and wellness analytics.
+        </p>
+    </div>
+
+    <span class="badge rounded-pill bg-success px-3 py-2">
+        Session Active
+    </span>
+</div>
+
+
+
+<div class="row g-4">
+
+<!-- Profile -->
+<div class="col-lg-4">
+
+    <div class="glass-card h-100 p-4">
+
+        <div class="text-center">
+
+           <img src="{{ url_for(
+    'static',
+    filename='uploads/profile_images/' + (current_user.profile_image or 'default.png')
+)}}"
+class="rounded-circle border shadow"
+width="130"
+height="130"
+style="object-fit:cover;">
+
+            <div class="mt-3">
+                <a href="{{ url_for('auth.upload_profile') }}"
+                   class="btn btn-outline-primary btn-sm">
+                    <i class="fa-solid fa-camera"></i>
+                    Change Photo
+                </a>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <table class="table table-borderless">
+
+            <tr>
+                <th>Employee ID</th>
+                <td>: {{ current_user.employee_id }}</td>
+            </tr>
+
+            <tr>
+                <th>Name</th>
+                <td>: {{ current_user.full_name }}</td>
+            </tr>
+
+            <tr>
+                <th>Department</th>
+                <td>: {{ current_user.department }}</td>
+            </tr>
+
+            <tr>
+                <th>Email</th>
+                <td>: {{ current_user.email }}</td>
+            </tr>
+
+            <tr>
+                <th>Status</th>
+                <td><span class="badge bg-success">Active</span></td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+    <!-- Wellness Score -->
+    <div class="col-lg-4">
+
+        <div class="glass-card h-100 p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="fw-bold mb-0">
+                    Wellness Score
+                </h5>
+
+                <i class="fa-solid fa-chart-line text-primary"></i>
+
+            </div>
+
+            {% if health %}
+
+                <h1 class="fw-bold text-dark">
+                    {{ health.wellness_score }}/100
+                </h1>
+
+                <div class="progress mt-3" style="height:8px;">
+
+                    <div
+                        class="progress-bar"
+                        role="progressbar"
+                        style="width: {{ health.wellness_score|default(0) }}%;"
+                    ></div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    {% if health.wellness_score >= 80 %}
+                        <span class="badge bg-success">
+                            Excellent
+                        </span>
+
+                    {% elif health.wellness_score >= 60 %}
+                        <span class="badge bg-primary">
+                            Good
+                        </span>
+
+                    {% elif health.wellness_score >= 40 %}
+                        <span class="badge bg-warning text-dark">
+                            Average
+                        </span>
+
+                    {% else %}
+                        <span class="badge bg-danger">
+                            Needs Improvement
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+              <small class="text-muted d-block mt-3">
+    Last Updated :
+    {{ health.updated_at.strftime('%d %b %Y') }}
+</small>
+
+<!-- Daily Wellness Quote -->
+<div class="card border-0 bg-light mt-4 shadow-sm">
+    <div class="card-body text-center">
+
+        <p style="
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 18px;
+            font-style: italic;
+            color: #2c3e50;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        ">
+            "{{ quote.quote }}"
+        </p>
+
+        <small style="
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 15px;
+            color: #6c757d;
+        ">
+            — {{ quote.author }}
+        </small>
+
+    </div>
+</div>
+
+{% else %}
+                <p class="text-muted mt-4">
+
+                    Your health profile has not been completed.
+
+                </p>
+
+                <a href="{{ url_for('module2.add_record') }}"
+                   class="btn btn-primary">
+
+                    Complete Profile
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Health Summary -->
+    <div class="col-lg-4">
+
+        <div class="glass-card h-100 p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="fw-bold mb-0">
+                    Health Summary
+                </h5>
+
+                <i class="fa-solid fa-notes-medical text-primary"></i>
+
+            </div>
+
+            {% if health %}
+
+            <table class="table table-hover">
+
+                <tr>
+                    <td>BMI</td>
+                    <td class="text-end fw-semibold">
+                        {{ health.bmi }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>BMI Status</td>
+                    <td class="text-end">
+                        {{ health.bmi_category }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Health Risk</td>
+                    <td class="text-end">
+                        {{ health.health_risk_score }}%
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Sleep</td>
+                    <td class="text-end">
+                        {{ health.sleep_hours }} hrs
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Attendance</td>
+                    <td class="text-end">
+                        {{ health.attendance_percentage }}%
+                    </td>
+                </tr>
+
+            </table>
+
+            {% else %}
+
+                <p class="text-muted">
+
+                    No health information available.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Quick Access -->
+
+<div class="glass-card mt-5 p-4">
+
+    <h4 class="fw-bold mb-4">
+
+        Wellness Modules
+
+    </h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+
+            <a href="{{ url_for('module2.index') }}"
+               class="btn btn-outline-primary w-100 py-3">
+
+                <i class="fa-solid fa-notes-medical me-2"></i>
+
+                Employee Health Data
+
+            </a>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <a href="{{ url_for('module3.index') }}"
+               class="btn btn-outline-primary w-100 py-3">
+
+                <i class="fa-solid fa-chart-column me-2"></i>
+
+                Wellness Risk Prediction
+
+            </a>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <a href="{{ url_for('module4.index') }}"
+               class="btn btn-outline-primary w-100 py-3">
+
+                <i class="fa-solid fa-lightbulb me-2"></i>
+
+                Recommendations
+
+            </a>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <a href="{{ url_for('module5.index') }}"
+               class="btn btn-outline-primary w-100 py-3">
+
+                <i class="fa-solid fa-brain me-2"></i>
+
+                Mental Health Analytics
+
+            </a>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <a href="{{ url_for('module7.index') }}"
+               class="btn btn-outline-primary w-100 py-3">
+
+                <i class="fa-solid fa-robot me-2"></i>
+
+                AI Wellness Chatbot
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

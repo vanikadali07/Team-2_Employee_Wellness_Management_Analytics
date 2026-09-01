@@ -1,0 +1,10 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}BMI Report | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<div class="placeholder-panel glass-card">
+    <i class="fa-solid fa-weight-scale"></i>
+    <h1>BMI Report</h1>
+    <p>Your BMI is <strong>{{ record.bmi }}</strong>, categorized as <strong>{{ record.bmi_category }}</strong>.</p>
+    <a class="btn btn-primary" href="{{ url_for('module2.index') }}">Back to Health Data</a>
+</div>
+{% endblock %}

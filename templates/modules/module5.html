@@ -1,0 +1,575 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Mental Health Analytics | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+.sentiment-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+}
+.mood-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 9999px;
+}
+.mood-badge.positive { background-color: #dcfce7; color: #15803d; }
+.mood-badge.neutral { background-color: #f1f5f9; color: #475569; }
+.mood-badge.negative { background-color: #fee2e2; color: #b91c1c; }
+
+.status-card {
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+    border: 1px solid #e2e8f0;
+}
+.status-card.burnout { background-color: #fff5f5; border-color: #feb2b2; color: #9b2c2c; }
+.status-card.anxiety { background-color: #fffaf0; border-color: #fbd38d; color: #dd6b20; }
+.status-card.mood { background-color: #fffaf0; border-color: #fbd38d; color: #dd6b20; }
+.status-card.stable { background-color: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+
+/******** DARK MODE SUPPORT ********/
+
+body.dark-mode .sentiment-section-title{
+    color: white !important;
+}
+
+body.dark-mode .form-label{
+    color: white !important;
+}
+
+body.dark-mode textarea{
+    background: var(--surface-soft) !important;
+    color: white !important;
+    border: 1px solid var(--line);
+}
+
+body.dark-mode textarea::placeholder{
+    color: #cccccc;
+}
+
+body.dark-mode .text-dark{
+    color: white !important;
+}
+
+body.dark-mode .text-muted{
+    color: #cccccc !important;
+}
+
+body.dark-mode .glass-card{
+    background: var(--surface) !important;
+}
+
+body.dark-mode .status-card{
+    color: white !important;
+}
+
+body.dark-mode table th,
+body.dark-mode table td{
+    color: white !important;
+}
+
+body.dark-mode table thead th{
+    color: white !important;
+}
+
+body.dark-mode .badge{
+    color: white !important;
+}
+
+body.dark-mode .table{
+    color: white !important;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h5,
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode strong{
+    color: white;
+}
+
+/******** STATUS CARD DARK MODE ********/
+
+body.dark-mode .status-card{
+
+    border-width: 2px !important;
+
+}
+
+
+/* Stable */
+
+body.dark-mode .status-card.stable{
+
+    background: rgba(34,197,94,0.15) !important;
+    border-color: #22c55e !important;
+    color: #22c55e !important;
+
+}
+
+
+/* Burnout */
+
+body.dark-mode .status-card.burnout{
+
+    background: rgba(239,68,68,0.15) !important;
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+
+}
+
+
+/* Anxiety */
+
+body.dark-mode .status-card.anxiety{
+
+    background: rgba(245,158,11,0.15) !important;
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+
+}
+
+
+/* Low Mood */
+
+body.dark-mode .status-card.mood{
+
+    background: rgba(249,115,22,0.15) !important;
+    border-color: #f97316 !important;
+    color: #f97316 !important;
+
+}
+
+
+/* Text inside cards */
+
+body.dark-mode .status-card span{
+
+    color: inherit !important;
+
+}
+
+body.dark-mode .status-card p{
+
+    color: white !important;
+    opacity: 1 !important;
+
+}
+
+body.dark-mode .status-card i{
+
+    color: inherit !important;
+
+}
+
+
+/* Mood badge */
+
+body.dark-mode .mood-badge{
+
+    font-weight: 700;
+
+}
+
+
+/* Positive */
+
+body.dark-mode .mood-badge.positive{
+
+    background: #22c55e !important;
+    color: white !important;
+
+}
+
+
+/* Neutral */
+
+body.dark-mode .mood-badge.neutral{
+
+    background: #64748b !important;
+    color: white !important;
+
+}
+
+
+/* Negative */
+
+body.dark-mode .mood-badge.negative{
+
+    background: #ef4444 !important;
+    color: white !important;
+
+}
+
+/*********************************
+ADMIN SECTION DARK MODE FIX
+*********************************/
+
+/* Stress Alerts Matrix */
+
+body.dark-mode .border-danger,
+body.dark-mode .border-warning,
+body.dark-mode .border-success{
+    border-width: 2px !important;
+}
+
+body.dark-mode .border-danger{
+    background: rgba(239,68,68,0.15) !important;
+    border-color: #ef4444 !important;
+}
+
+body.dark-mode .border-warning{
+    background: rgba(245,158,11,0.15) !important;
+    border-color: #f59e0b !important;
+}
+
+body.dark-mode .border-success{
+    background: rgba(34,197,94,0.15) !important;
+    border-color: #22c55e !important;
+}
+
+
+/* Text inside Stress Alert cards */
+
+body.dark-mode .border-danger strong,
+body.dark-mode .border-danger span,
+body.dark-mode .border-danger i{
+    color: #ef4444 !important;
+}
+
+body.dark-mode .border-warning strong,
+body.dark-mode .border-warning span,
+body.dark-mode .border-warning i{
+    color: #f59e0b !important;
+}
+
+body.dark-mode .border-success strong,
+body.dark-mode .border-success span,
+body.dark-mode .border-success i{
+    color: #22c55e !important;
+}
+
+
+/* Anonymous Sentiment Log Feed */
+
+body.dark-mode .table{
+    color: white !important;
+}
+
+body.dark-mode .table th{
+    color: white !important;
+    background: rgba(255,255,255,0.08) !important;
+}
+
+body.dark-mode .table td{
+    color: white !important;
+    background: transparent !important;
+}
+
+
+/* Feedback text */
+
+body.dark-mode .table td span{
+    color: #cbd5e1 !important;
+}
+
+
+/* Badges */
+
+body.dark-mode .badge.text-bg-danger{
+    background: #ef4444 !important;
+    color: white !important;
+}
+
+body.dark-mode .badge.text-bg-warning{
+    background: #f59e0b !important;
+    color: black !important;
+}
+
+body.dark-mode .badge.text-bg-success{
+    background: #22c55e !important;
+    color: white !important;
+}
+
+
+/* Empty message */
+
+body.dark-mode .text-center.text-muted{
+    color: #cbd5e1 !important;
+}
+
+
+/* Glass Card headings */
+
+body.dark-mode .glass-card h2{
+    color: white !important;
+}
+
+body.dark-mode .glass-card p{
+    color: #cbd5e1 !important;
+}
+
+</style>
+
+<div class="dashboard-header mb-4">
+    <div>
+        <p class="eyebrow text-primary">Module 5</p>
+        <h1>Mental Health &amp; Sentiment Analytics</h1>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Left Column: Check-in Journal -->
+    <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+            <h2 class="sentiment-section-title"><i class="fa-solid fa-pen-fancy me-2 text-primary"></i>Daily Wellness Journal</h2>
+            <p class="text-muted small mb-4">Share how your day is going. The AI NLP engine will analyze your text to audit stress and burnout factors.</p>
+            
+            <form action="{{ url_for('module5.checkin') }}" method="post">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">How are you feeling today?</label>
+                    <textarea class="form-control" name="feedback_text" rows="6" placeholder="E.g., I feel a bit exhausted from meetings today, but looking forward to the weekend..." required></textarea>
+                </div>
+                <button class="btn btn-primary w-100 py-2 fw-bold" type="submit">
+                    <i class="fa-solid fa-paper-plane me-2"></i>Analyze &amp; Log Entry
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Right Column: Live Analytics & History -->
+    <div class="col-lg-7">
+        <div class="glass-card p-4 h-100 d-flex flex-column">
+            <h2 class="sentiment-section-title"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Mood &amp; Stress Analytics</h2>
+            
+            {% if latest_log %}
+                <div class="mb-4">
+                    <h5 class="h6 fw-bold text-dark mb-2">Latest Check-in Status:</h5>
+                    <div class="status-card 
+                        {% if latest_log.stress_category == 'Burnout Warning' %}burnout
+                        {% elif latest_log.stress_category == 'Anxiety Alert' %}anxiety
+                        {% elif latest_log.stress_category == 'Low Mood / Stress Warning' %}mood
+                        {% else %}stable{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold" style="font-size: 1.05rem;">
+                                <i class="fa-solid fa-circle-exclamation me-1"></i>{{ latest_log.stress_category }}
+                            </span>
+                            <span class="mood-badge 
+                                {% if latest_log.sentiment_label == 'Positive' %}positive
+                                {% elif latest_log.sentiment_label == 'Negative' %}negative
+                                {% else %}neutral{% endif %}">
+                                Sentiment: {{ latest_log.sentiment_label }}
+                            </span>
+                        </div>
+                        <p class="mb-0 small opacity-75">"{{ latest_log.feedback_text }}"</p>
+                    </div>
+                </div>
+                
+                <h5 class="h6 fw-bold text-dark mb-2">Sentiment Polarity Trajectory (-1 to +1):</h5>
+                <div style="height: 180px; position: relative;" class="flex-grow-1">
+                    <canvas id="polarityChart"></canvas>
+                </div>
+            {% else %}
+                <div class="text-center py-5 my-auto text-muted d-flex flex-column align-items-center justify-content-center flex-grow-1">
+                    <i class="fa-solid fa-face-smile fa-3x mb-3 text-muted" style="opacity: 0.3;"></i>
+                    <p class="small">No wellness journal entries logged yet. Write your first check-in to generate mood timelines!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Admin View: Corporate Diagnostics -->
+{% if current_user.role == 'admin' %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h2 class="sentiment-section-title"><i class="fa-solid fa-shield-halved me-2 text-danger"></i>Stress Alerts Matrix</h2>
+            <div class="d-grid gap-3">
+                <div class="p-3 rounded border border-danger d-flex justify-content-between align-items-center" style="background-color: #fff5f5;">
+                    <div>
+                        <strong class="text-danger h4 mb-0 d-block">{{ admin_metrics.burnout_alerts }}</strong>
+                        <span class="text-muted small">Burnout Warnings Flagged</span>
+                    </div>
+                    <i class="fa-solid fa-triangle-exclamation text-danger fa-lg"></i>
+                </div>
+                
+                <div class="p-3 rounded border border-warning d-flex justify-content-between align-items-center" style="background-color: #fffaf0;">
+                    <div>
+                        <strong class="text-warning h4 mb-0 d-block">{{ admin_metrics.anxiety_alerts }}</strong>
+                        <span class="text-muted small">Anxiety Alerts Flagged</span>
+                    </div>
+                    <i class="fa-solid fa-shield-virus text-warning fa-lg"></i>
+                </div>
+                
+                <div class="p-3 rounded border border-success d-flex justify-content-between align-items-center" style="background-color: #f0fdf4;">
+                    <div>
+                        <strong class="text-success h4 mb-0 d-block">{{ admin_metrics.stable_profiles }}</strong>
+                        <span class="text-muted small">Stable / Positive Profiles</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-success fa-lg"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="glass-card p-4 h-100">
+            <h2 class="sentiment-section-title"><i class="fa-solid fa-eye-slash me-2 text-primary"></i>Anonymous Sentiment Log Feed</h2>
+            <p class="text-muted small mb-3">Auditing feedback narratives anonymously to isolate workplace pressure patterns.</p>
+            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                <table class="table align-middle table-sm small">
+                    <thead>
+                        <tr>
+                            <th>Feedback Excerpt</th>
+                            <th>Polarity</th>
+                            <th>Subjectivity</th>
+                            <th>AI stress Diagnosis</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in all_logs %}
+                        <tr>
+                            <td><span class="text-muted">"{{ l.feedback_text|truncate(60) }}"</span></td>
+                            <td>{{ l.polarity }}</td>
+                            <td>{{ l.subjectivity }}</td>
+                            <td>
+                                {% if l.stress_category == 'Burnout Warning' %}
+                                    <span class="badge text-bg-danger">Burnout Alert</span>
+                                {% elif l.stress_category == 'Anxiety Alert' %}
+                                    <span class="badge text-bg-warning">Anxiety Alert</span>
+                                {% else %}
+                                    <span class="badge text-bg-success">Stable</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ l.created_at.strftime("%m-%d %H:%M") }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No feedback surveys submitted yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const darkMode = document.body.classList.contains("dark-mode");
+
+const textColor = darkMode
+? "#ffffff"
+: "#172033";
+
+
+const gridColor = darkMode
+? "rgba(255,255,255,0.15)"
+: "rgba(0,0,0,0.08)";
+
+    {% if timeline_dates %}
+    const ctx = document.getElementById('polarityChart').getContext('2d');
+    const dates = {{ timeline_dates|tojson }};
+    const polarityValues = {{ timeline_polarity|tojson }};
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Mood Index',
+                data: polarityValues,
+                borderColor: '#7c3aed',
+                backgroundColor:
+
+darkMode
+? 'rgba(124,58,237,0.25)'
+: 'rgba(124,58,237,0.1)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor:
+
+darkMode
+? "#ffffff"
+: "#ffffff",
+                pointBorderWidth: 2,
+                pointBorderColor: '#7c3aed'
+            }]
+        },
+        options:{
+
+    responsive:true,
+    maintainAspectRatio:false,
+
+    plugins:{
+
+        legend:{
+            display:false
+        }
+
+    },
+
+    scales:{
+
+        x:{
+
+            ticks:{
+                color:textColor
+            },
+
+            grid:{
+                color:gridColor
+            }
+
+        },
+
+        y:{
+
+            min:-1.0,
+            max:1.0,
+
+            ticks:{
+
+                color:textColor,
+
+                callback:function(value){
+
+                    if(value===1)
+                        return "Positive";
+
+                    if(value===0)
+                        return "Neutral";
+
+                    if(value===-1)
+                        return "Negative";
+
+                    return value;
+
+                }
+
+            },
+
+            grid:{
+                color:gridColor
+            }
+
+        }
+
+    }
+
+}
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

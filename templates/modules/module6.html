@@ -1,0 +1,431 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Performance Dashboard | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+.analytics-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+}
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.kpi-num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.kpi-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.kpi-icon {
+    font-size: 1.8rem;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+.kpi-icon.participation { background: #e0f2fe; color: #0284c7; }
+.kpi-icon.absenteeism { background: #fee2e2; color: #ef4444; }
+.kpi-icon.productivity { background: #dcfce7; color: #16a34a; }
+.kpi-icon.risk { background: #fffbeb; color: #d97706; }
+.kpi-icon.steps { background: #fef3c7; color: #d97706; }
+.kpi-icon.sleep { background: #f3e8ff; color: #7c3aed; }
+.kpi-icon.water { background: #e0f2fe; color: #2563eb; }
+
+.insight-bar {
+    border-left: 4px solid;
+    padding: 12px 16px;
+    border-radius: 4px 12px 12px 4px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+}
+.insight-bar.danger { background-color: #fff5f5; border-color: #ef4444; color: #991b1b; }
+.insight-bar.warning { background-color: #fffbeb; border-color: #d97706; color: #92400e; }
+.insight-bar.success { background-color: #f0fdf4; border-color: #16a34a; color: #166534; }
+</style>
+
+<div class="dashboard-header mb-4">
+    <div>
+        <p class="eyebrow text-primary">Module 6 Admin</p>
+        <h1>Wellness Performance Dashboard &amp; Analytics</h1>
+    </div>
+</div>
+
+<!-- Admin Selection Toolbar -->
+<div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h5 class="fw-bold mb-0" style="font-size: 0.95rem; color: #475569;">
+            <i class="fa-solid fa-users-viewfinder me-2 text-primary"></i>Inspect Individual Employee Analytics
+        </h5>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select class="form-select form-select-sm" name="employee_id" style="width: 250px;" required>
+            <option value="">-- Select Employee --</option>
+            {% for emp in employees %}
+                <option value="{{ emp.id }}">{{ emp.full_name }} ({{ emp.department }})</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm px-3" type="submit">Inspect Profile</button>
+    </form>
+</div>
+
+<!-- Top KPI Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Participation Rate</div>
+                <div class="kpi-num">{{ metrics.participation_rate }}%</div>
+            </div>
+            <div class="kpi-icon participation"><i class="fa-solid fa-users-gear"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Absenteeism Rate</div>
+                <div class="kpi-num">{{ metrics.absenteeism_rate }}%</div>
+            </div>
+            <div class="kpi-icon absenteeism"><i class="fa-solid fa-calendar-minus"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Productivity Index</div>
+                <div class="kpi-num">{{ metrics.productivity_index }}/100</div>
+            </div>
+            <div class="kpi-icon productivity"><i class="fa-solid fa-chart-line-up"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Average Health Risk</div>
+                <div class="kpi-num">{{ metrics.average_risk }}/100</div>
+            </div>
+            <div class="kpi-icon risk"><i class="fa-solid fa-heart-pulse"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Avg Daily Steps</div>
+                <div class="kpi-num">{{ metrics.avg_steps }}</div>
+            </div>
+            <div class="kpi-icon steps"><i class="fa-solid fa-person-walking"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Avg Sleep Hours</div>
+                <div class="kpi-num">{{ metrics.avg_sleep }} hrs</div>
+            </div>
+            <div class="kpi-icon sleep"><i class="fa-solid fa-moon"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Avg Daily Water</div>
+                <div class="kpi-num">{{ metrics.avg_water }} L</div>
+            </div>
+            <div class="kpi-icon water"><i class="fa-solid fa-droplet"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Avg Wellness Score</div>
+                <div class="kpi-num">{{ metrics.avg_wellness }}/100</div>
+            </div>
+            <div class="kpi-icon participation"><i class="fa-solid fa-face-smile"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart 1: Predictive Wellness Trend -->
+    <div class="col-lg-8">
+        <div class="glass-card p-4 h-100">
+            <h2 class="analytics-section-title"><i class="fa-solid fa-arrow-trend-up me-2 text-primary"></i>Predictive Wellness Trend &amp; 30-Day Forecast</h2>
+            <p class="text-muted small mb-3">Model-based trend forecasting derived from historical wellness indexes. Dotted values indicate regression forecasts.</p>
+            <div style="height: 250px; position: relative;">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Strategic Insights -->
+    <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h2 class="analytics-section-title"><i class="fa-solid fa-brain-circuit me-2 text-primary"></i>HR Action Insights</h2>
+            <div class="insight-list">
+                {% for item in insights %}
+                    <div class="insight-bar {{ item.type }}">
+                        <i class="fa-solid 
+                            {% if item.type == 'danger' %}fa-triangle-exclamation
+                            {% elif item.type == 'warning' %}fa-shield-exclamation
+                            {% else %}fa-circle-check{% endif %} me-2"></i>
+                        {{ item.message }}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">No corporate wellness issues flagged. All metrics stable.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart 2: Department-wise Health & Stress -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4">
+            <h2 class="analytics-section-title"><i class="fa-solid fa-network-wired me-2 text-primary"></i>Department Wellness vs. Stress Spikes</h2>
+            <p class="text-muted small mb-3">Compares average wellness scores against percentage of employees flagging high stress levels by department.</p>
+            <div style="height: 240px; position: relative;">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chart 3: Health Risk vs Attendance correlation -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4">
+            <h2 class="analytics-section-title"><i class="fa-solid fa-diagram-scatter me-2 text-primary"></i>Biometric Risk vs. Absenteeism Correlation</h2>
+            <p class="text-muted small mb-3">Scatter plot mapping physiological health risk indices against absenteeism percentages.</p>
+            <div style="height: 240px; position: relative;">
+                <canvas id="scatterChart"></canvas>
+            </div>
+        </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart 4: Stress Level Distribution (Pie/Doughnut Chart) -->
+    <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+            <h2 class="analytics-section-title"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Stress Levels Distribution</h2>
+            <p class="text-muted small mb-3">Pie/doughnut chart displaying the percentage of employees mapped to each stress severity level.</p>
+            <div style="height: 240px; position: relative;">
+                <canvas id="stressPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 5: Sleep Duration vs Productivity (Line Chart) -->
+    <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+            <h2 class="analytics-section-title"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Sleep Duration vs. Productivity Correlation</h2>
+            <p class="text-muted small mb-3">Line chart showing the average calculated productivity index based on logged sleep duration groups.</p>
+            <div style="height: 240px; position: relative;">
+                <canvas id="sleepProdChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Predictive Forecast Chart
+    const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+    const histX = {{ hist_x|tojson }};
+    const histY = {{ hist_y|tojson }};
+    const foreX = {{ fore_x|tojson }};
+    const foreY = {{ fore_y|tojson }};
+    
+    const combinedLabels = histX.concat(foreX);
+    const extendedHist = histY.concat(Array(foreY.length).fill(null));
+    const extendedFore = Array(histY.length - 1).fill(null).concat([histY[histY.length - 1]]).concat(foreY);
+    
+    new Chart(forecastCtx, {
+        type: 'line',
+        data: {
+            labels: combinedLabels,
+            datasets: [
+                {
+                    label: 'Historical Wellness Score',
+                    data: extendedHist,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.2
+                },
+                {
+                    label: 'Predictive Trend Forecast (30 Days)',
+                    data: extendedFore,
+                    borderColor: '#a855f7',
+                    borderDash: [6, 6],
+                    borderWidth: 2.5,
+                    fill: false,
+                    tension: 0.2,
+                    pointStyle: 'rectRot',
+                    pointRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { min: 0, max: 100 }
+            }
+        }
+    });
+
+    // 2. Department Chart
+    const deptCtx = document.getElementById('deptChart').getContext('2d');
+    const deptNames = {{ dept_names|tojson }};
+    const deptWellness = {{ dept_wellness|tojson }};
+    const deptStress = {{ dept_stress|tojson }};
+    
+    new Chart(deptCtx, {
+        type: 'bar',
+        data: {
+            labels: deptNames,
+            datasets: [
+                {
+                    label: 'Avg Wellness Index',
+                    data: deptWellness,
+                    backgroundColor: 'rgba(79, 70, 229, 0.75)',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Dept Stress Spike %',
+                    data: deptStress,
+                    backgroundColor: 'rgba(239, 68, 68, 0.75)',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+
+    // 3. Scatter Chart
+    const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+    const pointsData = {{ scatter_points|tojson }};
+    
+    new Chart(scatterCtx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Employee Data Profiles',
+                data: pointsData.map(p => ({ x: p.x, y: p.y })),
+                backgroundColor: '#10b981',
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            const index = ctx.dataIndex;
+                            const peer = pointsData[index];
+                            return peer.label + ': Risk ' + peer.x + ' | Absenteeism ' + peer.y + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { title: { display: true, text: 'Physiological Health Risk' }, min: 0, max: 100 },
+                y: { title: { display: true, text: 'Absenteeism %' }, min: 0, max: 100 }
+            }
+        }
+    });
+
+    // 4. Stress Levels Distribution (Doughnut/Pie Chart)
+    const stressCtx = document.getElementById('stressPieChart').getContext('2d');
+    const stressCounts = {{ metrics.stress_counts|tojson }};
+    new Chart(stressCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(stressCounts),
+            datasets: [{
+                data: Object.values(stressCounts),
+                backgroundColor: [
+                    '#10b981', // Low: Green
+                    '#3b82f6', // Moderate: Blue
+                    '#f59e0b', // High: Amber
+                    '#ef4444'  // Severe: Red
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        boxWidth: 12,
+                        font: { size: 10 }
+                    }
+                }
+            }
+        }
+    });
+
+    // 5. Sleep vs Productivity (Line Chart)
+    const sleepCtx = document.getElementById('sleepProdChart').getContext('2d');
+    const sleepRanges = {{ metrics.sleep_ranges|tojson }};
+    const sleepProd = {{ metrics.sleep_productivity|tojson }};
+    new Chart(sleepCtx, {
+        type: 'line',
+        data: {
+            labels: sleepRanges,
+            datasets: [{
+                label: 'Avg Productivity Index',
+                data: sleepProd,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.3,
+                pointBackgroundColor: '#10b981',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100, title: { display: true, text: 'Productivity' } },
+                x: { title: { display: true, text: 'Sleep Hours Range' } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

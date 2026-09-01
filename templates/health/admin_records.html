@@ -1,0 +1,535 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Admin Health Records | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+
+/* ==========================
+   DARK MODE - TABLES
+========================== */
+
+/* Glass Card Background */
+
+body.dark-mode .glass-card{
+    background: var(--surface) !important;
+}
+
+
+/* Table Text */
+
+body.dark-mode .table,
+body.dark-mode .table th,
+body.dark-mode .table td{
+    color: white !important;
+    border-color: rgba(255,255,255,0.1) !important;
+}
+
+
+/* Table Header */
+
+body.dark-mode .table thead th{
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+
+/* Table Rows */
+
+body.dark-mode .table tbody tr{
+    background: transparent !important;
+}
+
+
+/* Employee ID */
+
+body.dark-mode .health-table strong{
+    color: white !important;
+}
+
+
+/* Employee Code */
+
+body.dark-mode .health-table span{
+    color: #d1d5db !important;
+}
+
+
+/* Labels */
+
+body.dark-mode .form-label{
+    color: white !important;
+}
+
+
+/* Input Fields */
+
+body.dark-mode .form-control,
+body.dark-mode .form-select{
+    background: var(--surface-soft) !important;
+    color: white !important;
+    border: 1px solid var(--line) !important;
+}
+
+
+/* Placeholder */
+
+body.dark-mode .form-control::placeholder{
+    color: #cccccc;
+}
+
+
+/* Select Options */
+
+body.dark-mode option{
+    color: black;
+}
+
+
+/* AI Auditing Title */
+
+body.dark-mode h3{
+    color: white !important;
+}
+
+
+/* Description */
+
+body.dark-mode .text-muted{
+    color: #cccccc !important;
+}
+
+
+/* AI Explanation Column */
+
+body.dark-mode td{
+    color: white !important;
+}
+
+
+/* Code Tag */
+
+body.dark-mode code{
+    color: #38bdf8 !important;
+}
+
+
+/* No Action Needed */
+
+body.dark-mode .small{
+    color: #cccccc !important;
+}
+
+
+/* Badge Colors */
+
+body.dark-mode .badge.text-bg-warning{
+    background: #f59e0b !important;
+    color: white !important;
+}
+
+
+body.dark-mode .badge.text-bg-danger{
+    background: #ef4444 !important;
+    color: white !important;
+}
+
+
+body.dark-mode .badge.text-bg-success{
+    background: #22c55e !important;
+    color: white !important;
+}
+
+
+body.dark-mode .badge.text-bg-info{
+    background: #0ea5e9 !important;
+    color: white !important;
+}
+
+
+/* Metric Cards */
+
+body.dark-mode .metric-card{
+    background: var(--surface) !important;
+}
+
+
+body.dark-mode .metric-card h2,
+body.dark-mode .metric-card p{
+    color: white !important;
+}
+
+
+/* Table Responsive */
+
+body.dark-mode .table-responsive{
+    background: transparent !important;
+}
+
+
+/* Buttons */
+
+body.dark-mode .btn-outline-primary{
+    color: #60a5fa !important;
+}
+
+
+body.dark-mode .btn-outline-danger{
+    color: #f87171 !important;
+}
+
+
+body.dark-mode .btn-outline-success{
+    color: #4ade80 !important;
+}
+
+
+body.dark-mode .btn-outline-info{
+    color: #38bdf8 !important;
+}
+
+
+/* ===========================
+   DARK MODE - TABLES
+=========================== */
+
+/* Employee Details Table */
+
+body.dark-mode .health-table,
+body.dark-mode .health-table table,
+body.dark-mode .health-table thead,
+body.dark-mode .health-table tbody,
+body.dark-mode .health-table tr,
+body.dark-mode .health-table th,
+body.dark-mode .health-table td{
+
+    background-color: transparent !important;
+    color: #ffffff !important;
+
+}
+
+
+/* AI Auditing Table */
+
+body.dark-mode .table-responsive,
+body.dark-mode .table-responsive table,
+body.dark-mode .table-responsive thead,
+body.dark-mode .table-responsive tbody,
+body.dark-mode .table-responsive tr,
+body.dark-mode .table-responsive th,
+body.dark-mode .table-responsive td{
+
+    background-color: transparent !important;
+    color: #ffffff !important;
+
+}
+
+
+/* Table Header */
+
+body.dark-mode table thead th{
+
+    color: #ffffff !important;
+    border-color: rgba(255,255,255,0.15) !important;
+
+}
+
+
+/* Table Data */
+
+body.dark-mode table tbody td{
+
+    color: #ffffff !important;
+    border-color: rgba(255,255,255,0.10) !important;
+
+}
+
+
+/* Employee Name */
+
+body.dark-mode table tbody td strong{
+
+    color: #ffffff !important;
+
+}
+
+
+/* Employee Code */
+
+body.dark-mode table tbody td span{
+
+    color: #d1d5db !important;
+
+}
+
+
+/* Code Tag */
+
+body.dark-mode code{
+
+    color: #38bdf8 !important;
+    background: rgba(255,255,255,0.08);
+    padding:3px 6px;
+    border-radius:5px;
+
+}
+
+
+/* No Records Found */
+
+body.dark-mode .text-muted{
+
+    color: #cbd5e1 !important;
+
+}
+
+
+/* AI Auditing Heading */
+
+body.dark-mode h3{
+
+    color: #ffffff !important;
+
+}
+
+
+/* AI Auditing Description */
+
+body.dark-mode p{
+
+    color: #e2e8f0 !important;
+
+}
+
+
+/* Buttons */
+
+body.dark-mode .btn-outline-primary{
+
+    color: #60a5fa !important;
+
+}
+
+
+body.dark-mode .btn-outline-success{
+
+    color: #4ade80 !important;
+
+}
+
+
+body.dark-mode .btn-outline-info{
+
+    color: #38bdf8 !important;
+
+}
+
+
+body.dark-mode .btn-outline-danger{
+
+    color: #f87171 !important;
+
+}
+
+
+/* Glass Card */
+
+body.dark-mode .glass-card{
+
+    background: var(--surface) !important;
+
+}
+
+
+</style>
+<div class="dashboard-header">
+    <div>
+        <p class="eyebrow text-primary">Module 2 Admin</p>
+        <h1>Employee Health Records</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('module2.export_csv') }}"><i class="fa-solid fa-file-csv me-2"></i>Export CSV</a>
+</div>
+
+<div class="row g-3 mb-4">
+    {% set cards = [
+        ("Average BMI", metrics.average_bmi, "fa-weight-scale"),
+        ("Average Wellness Score", metrics.average_wellness, "fa-heart-pulse"),
+        ("Employees with High Risk", metrics.high_risk, "fa-triangle-exclamation"),
+        ("Employees with Normal BMI", metrics.normal_bmi, "fa-circle-check"),
+        ("Average Sleep", metrics.average_sleep, "fa-bed"),
+        ("Average Exercise", metrics.average_exercise, "fa-person-running"),
+        ("Average Attendance", metrics.average_attendance ~ "%", "fa-calendar-check")
+    ] %}
+    {% for title, value, icon in cards %}
+    <div class="col-sm-6 col-xl-3">
+        <div class="metric-card glass-card">
+            <i class="fa-solid {{ icon }}"></i>
+            <h2>{{ title }}</h2>
+            <p>{{ value }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<form class="glass-card health-filters mb-4" method="get">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-3">
+            <label class="form-label">Search Employee</label>
+            <input class="form-control" name="search" value="{{ request.args.get('search', '') }}" placeholder="ID, name, department, blood group">
+        </div>
+        <div class="col-lg-2">
+            <label class="form-label">Department</label>
+            <select class="form-select" name="department">
+                <option value="">All</option>
+                {% for department in departments %}
+                    <option value="{{ department }}" {% if request.args.get('department') == department %}selected{% endif %}>{{ department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <label class="form-label">BMI Category</label>
+            <select class="form-select" name="bmi_category">
+                <option value="">All</option>
+                {% for item in bmi_categories %}
+                    <option value="{{ item }}" {% if request.args.get('bmi_category') == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <label class="form-label">Stress</label>
+            <select class="form-select" name="stress_level">
+                <option value="">All</option>
+                {% for item in options.stress_levels %}
+                    <option value="{{ item }}" {% if request.args.get('stress_level') == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-1">
+            <label class="form-label">Risk</label>
+            <select class="form-select" name="risk_band">
+                <option value="">All</option>
+                <option value="high" {% if request.args.get('risk_band') == 'high' %}selected{% endif %}>High</option>
+                <option value="normal" {% if request.args.get('risk_band') == 'normal' %}selected{% endif %}>Normal</option>
+            </select>
+        </div>
+        <div class="col-lg-1">
+            <label class="form-label">Sort</label>
+            <select class="form-select" name="sort">
+                <option value="updated">Updated</option>
+                <option value="department" {% if request.args.get('sort') == 'department' %}selected{% endif %}>Dept</option>
+                <option value="bmi" {% if request.args.get('sort') == 'bmi' %}selected{% endif %}>BMI</option>
+                <option value="risk" {% if request.args.get('sort') == 'risk' %}selected{% endif %}>Risk</option>
+            </select>
+        </div>
+        <div class="col-lg-1">
+            <button class="btn btn-primary w-100" type="submit">Apply</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4"><div class="glass-card chart-card"><canvas id="bmiChart"></canvas></div></div>
+    <div class="col-lg-4"><div class="glass-card chart-card"><canvas id="ageChart"></canvas></div></div>
+    <div class="col-lg-4"><div class="glass-card chart-card"><canvas id="stressChart"></canvas></div></div>
+    <div class="col-lg-4"><div class="glass-card chart-card"><canvas id="sleepChart"></canvas></div></div>
+    <div class="col-lg-4"><div class="glass-card chart-card"><canvas id="exerciseChart"></canvas></div></div>
+    <div class="col-lg-4"><div class="glass-card chart-card"><canvas id="attendanceChart"></canvas></div></div>
+</div>
+
+<div class="glass-card table-responsive health-table">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>BMI</th>
+                <th>Wellness</th>
+                <th>Risk</th>
+                <th>Sleep</th>
+                <th>Attendance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td><strong>{{ record.user.full_name }}</strong><br><span>{{ record.employee_code }}</span></td>
+                <td>{{ record.user.department }}</td>
+                <td>{{ record.bmi }} <span class="badge text-bg-light">{{ record.bmi_category }}</span></td>
+                <td>{{ record.wellness_score }}</td>
+                <td>{{ record.health_risk_score }}</td>
+                <td>{{ record.sleep_hours }}</td>
+                <td>{{ record.attendance_percentage }}%</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('module2.view_record', record_id=record.id) }}">View</a>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('module2.edit_record', record_id=record.id) }}">Edit</a>
+                    <form method="post" action="{{ url_for('module2.delete_record', record_id=record.id) }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Delete this record?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No health records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="glass-card mt-4 p-4">
+    <h3 class="mb-3" style="color: var(--text-primary); font-size: 1.2rem; font-weight: 600;">
+        <i class="fa-solid fa-shield-halved me-2 text-danger"></i>AI Auditing &amp; Outlier Resolution
+    </h3>
+    <p class="text-muted small mb-4">The dynamic Isolation Forest model and rule checks have flagged the following metrics as statistical outliers or anomalies. Review and resolve them below.</p>
+    
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Field</th>
+                    <th>Reported Value</th>
+                    <th>AI Explanation</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for anomaly in anomalies %}
+                <tr>
+                    <td><strong>#{{ anomaly.employee_health_id }}</strong></td>
+                    <td><code>{{ anomaly.field_name }}</code></td>
+                    <td><span class="badge text-bg-warning">{{ anomaly.value }}</span></td>
+                    <td>{{ anomaly.description }}</td>
+                    <td>
+                        {% if anomaly.status == 'Flagged' %}
+                            <span class="badge text-bg-danger">Flagged</span>
+                        {% elif anomaly.status == 'Approved' %}
+                            <span class="badge text-bg-success">Approved (Overridden)</span>
+                        {% else %}
+                            <span class="badge text-bg-info">Resolved</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if anomaly.status == 'Flagged' %}
+                            <form action="{{ url_for('module2.resolve_anomaly', anomaly_id=anomaly.id, action='approve') }}" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-success" type="submit">Approve Override</button>
+                            </form>
+                            <form action="{{ url_for('module2.resolve_anomaly', anomaly_id=anomaly.id, action='resolve') }}" method="post" class="d-inline ms-1">
+                                <button class="btn btn-sm btn-outline-info" type="submit">Resolve</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted small">No action needed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-3">No anomalies currently flagged by AI models.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+window.healthCharts = {{ charts|tojson }};
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Wellness Score | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<div class="placeholder-panel glass-card">
+    <i class="fa-solid fa-heart-pulse"></i>
+    <h1>Wellness Score</h1>
+    <p>Your basic wellness score is <strong>{{ record.wellness_score }}/100</strong>.</p>
+    <p class="text-muted">Calculated using sleep, exercise, water intake, attendance, and stress level.</p>
+    <a class="btn btn-primary" href="{{ url_for('module2.index') }}">Back to Health Data</a>
+</div>
+{% endblock %}

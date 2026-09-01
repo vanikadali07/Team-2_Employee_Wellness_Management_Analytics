@@ -1,0 +1,190 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}My Goals & Achievements Profile | Employee Wellness{% endblock %}
+{% block dashboard_content %}
+<style>
+    .goals-profile-card {
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+        max-width: 820px;
+    }
+
+    .goals-profile-card h1 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .goals-profile-card p {
+        color: #475569;
+    }
+
+    .goals-profile-grid {
+        display: grid;
+        gap: 14px;
+        margin-top: 22px;
+    }
+
+    .goals-profile-item {
+        padding: 16px 18px;
+        background: linear-gradient(135deg, #f8fafc, #ecfeff);
+        border: 1px solid #bfe6f3;
+        border-radius: 14px;
+    }
+
+    .goals-profile-item strong {
+        display: inline-block;
+        margin-bottom: 6px;
+        color: #0f172a;
+        font-size: 0.92rem;
+    }
+
+    .goals-profile-item span {
+        display: block;
+        color: #334155;
+        line-height: 1.6;
+    }
+
+    /* =========================
+   DARK MODE
+   ========================= */
+
+body.dark-mode .goals-profile-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25);
+}
+
+body.dark-mode .goals-profile-card h1 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode .goals-profile-card p {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .goals-profile-item {
+    background: linear-gradient(135deg, #1e293b, #172554) !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .goals-profile-item strong {
+    color: #f8fafc !important;
+}
+
+body.dark-mode .goals-profile-item span {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .goals-profile-item .text-success {
+    color: #4ade80 !important;
+}
+
+/* Create Goal Card */
+body.dark-mode .goals-profile-card .glass-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode .goals-profile-card .glass-card h2 {
+    color: #f8fafc !important;
+}
+
+/* Inputs */
+body.dark-mode .goals-profile-card .form-control,
+body.dark-mode .goals-profile-card .form-select {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+body.dark-mode .goals-profile-card .form-control::placeholder {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode .goals-profile-card .form-select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+}
+
+/* Admin selection heading */
+body.dark-mode .goals-profile-card h5 {
+    color: #cbd5e1 !important;
+}
+
+/* Progress background */
+body.dark-mode .goals-profile-item .progress {
+    background-color: #334155 !important;
+}
+
+/* Progress percentage */
+body.dark-mode .goals-profile-item > div:first-child span {
+    color: #cbd5e1 !important;
+}
+</style>
+
+<div class="goals-profile-card">
+    <p class="eyebrow text-primary">Profile Section</p>
+    {% if current_user.role == 'admin' %}
+    <div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="fw-bold mb-0" style="font-size: 0.95rem; color: #475569;">
+                <i class="fa-solid fa-users-viewfinder me-2 text-primary"></i>Inspect Employee Goals Profile
+            </h5>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <select class="form-select form-select-sm" name="employee_id" style="width: 250px;" required>
+                <option value="">-- Select Employee --</option>
+                {% for emp in employees %}
+                    <option value="{{ emp.id }}" {% if selected_employee and selected_employee.id == emp.id %}selected{% endif %}>{{ emp.full_name }} ({{ emp.department }})</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary btn-sm px-3" type="submit">View Profile</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <h1>{% if selected_employee %}{{ selected_employee.full_name }}{% else %}My{% endif %} Goals &amp; Achievements Profile</h1>
+    <p>This profile gives a dedicated view of wellness goals, progress, and achievements.</p>
+
+    {% if current_user.role == 'employee' %}
+    <form method="post" action="{{ url_for('module4.create_goal') }}" class="glass-card p-3 mb-4">
+        <h2 class="h5 fw-bold">Create a goal</h2>
+        <div class="row g-2">
+            <div class="col-md-4"><input class="form-control" name="title" placeholder="Goal title" required></div>
+            <div class="col-md-3"><select class="form-select" name="metric"><option value="steps">Steps</option><option value="sleep">Sleep</option><option value="water">Water</option><option value="wellness">Wellness score</option><option value="custom">Custom</option></select></div>
+            <div class="col-md-2"><input class="form-control" name="target_value" type="number" min="0.1" step="0.1" placeholder="Target" required></div>
+            <div class="col-md-2"><input class="form-control" name="unit" placeholder="Unit"></div>
+            <div class="col-md-1"><button class="btn btn-primary w-100" type="submit" title="Create goal"><i class="fa-solid fa-plus"></i></button></div>
+        </div>
+    </form>
+    {% endif %}
+
+    {% if goals %}
+    <div class="goals-profile-grid">
+        {% for goal in goals %}
+        <div class="goals-profile-item">
+            <div class="d-flex justify-content-between gap-2"><strong>{{ goal.title }}</strong><span>{{ goal.progress_percent }}%</span></div>
+            <div class="progress my-2" style="height: 8px;"><div class="progress-bar {% if goal.is_completed %}bg-success{% endif %}" style="width: {{ goal.progress_percent }}%;"></div></div>
+            <span>{{ goal.current_value }} / {{ goal.target_value }} {{ goal.unit }} {% if goal.is_completed %}<strong class="text-success">Completed</strong>{% endif %}</span>
+            {% if current_user.role == 'employee' %}
+            <form method="post" action="{{ url_for('module4.update_goal_progress', goal_id=goal.id) }}" class="d-flex gap-2 mt-2">
+                <input class="form-control form-control-sm" name="current_value" type="number" min="0" step="0.1" value="{{ goal.current_value }}" required>
+                <button class="btn btn-outline-primary btn-sm" type="submit">Update</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="goals-profile-grid">
+        {% for achievement in achievements %}<div class="goals-profile-item"><strong>Achievement</strong><span>{{ achievement }}</span></div>{% endfor %}
+        {% if not goals and not achievements %}<div class="goals-profile-item"><span>No goals or achievements have been recorded yet.</span></div>{% endif %}
+    </div>
+</div>
+{% endblock %}

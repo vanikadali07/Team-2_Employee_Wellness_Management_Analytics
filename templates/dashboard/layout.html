@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard-shell">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <i class="fa-solid fa-user-shield"></i>
+            <strong>{{ current_user.full_name }}</strong>
+            <span>{{ current_user.role|title }}</span>
+        </div>
+        <a href="{{ url_for('auth.dashboard') }}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+        <a href="{{ url_for('module2.index') }}"><i class="fa-solid fa-notes-medical"></i>Health Data</a>
+        <a href="{{ url_for('module3.index') }}"><i class="fa-solid fa-brain"></i>Prediction</a>
+        <a href="{{ url_for('module4.index') }}"><i class="fa-solid fa-lightbulb"></i>Recommendation</a>
+        <a href="{{ url_for('module4.goals_profile') }}"><i class="fa-solid fa-trophy"></i>My Goals &amp; Achievements Profile</a>
+        <a href="{{ url_for('module4.engagement') }}"><i class="fa-solid fa-flag-checkered"></i>Challenges &amp; Privacy</a>
+        <a href="{{ url_for('module5.index') }}"><i class="fa-solid fa-face-smile"></i>Mental Health</a>
+        <a href="{{ url_for('module6.index') }}"><i class="fa-solid fa-chart-pie"></i>Analytics</a>
+        <a href="{{ url_for('module7.index') }}"><i class="fa-solid fa-comments"></i>AI Chatbot</a>
+        <a href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+    </aside>
+    <div class="dashboard-content">
+        {% block dashboard_content %}{% endblock %}
+    </div>
+</section>
+{% endblock %}
